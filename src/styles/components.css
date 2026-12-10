@@ -1,0 +1,549 @@
+/* ==========================================================================
+   App Shell (Material Design 3 Navigation Rail + Workspace Surface)
+   ========================================================================== */
+.m3-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--md-sys-color-surface-container);
+}
+
+.m3-rail {
+  width: 88px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 8px;
+  gap: 12px;
+  background: var(--md-sys-color-surface-container);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.m3-rail__brand {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--md-sys-shape-lg);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+  box-shadow: var(--md-sys-elevation-1);
+}
+
+.m3-rail__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.m3-rail__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: none;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  font-family: var(--md-sys-font-body);
+  font-size: 12px;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.m3-rail__indicator {
+  width: 56px;
+  height: 32px;
+  border-radius: var(--md-sys-shape-pill);
+  display: grid;
+  place-items: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.m3-rail__item:hover .m3-rail__indicator {
+  background: var(--md-sys-color-surface-container-highest);
+}
+
+.m3-rail__item--active {
+  color: var(--md-sys-color-on-surface);
+  font-weight: 600;
+}
+
+.m3-rail__item--active .m3-rail__indicator {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-workspace {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 20px 32px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ==========================================================================
+   Top App Bar
+   ========================================================================== */
+.m3-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  background: var(--md-sys-color-surface-container-lowest);
+  border-radius: var(--md-sys-shape-xl);
+  border: 1px solid rgba(196, 199, 197, 0.45);
+}
+
+.m3-topbar__titles {
+  display: flex;
+  flex-direction: column;
+}
+
+.m3-topbar__title {
+  margin: 0;
+  font-family: var(--md-sys-font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+}
+
+.m3-topbar__subtitle {
+  margin: 0;
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   Surface Cards & KPI Grid
+   ========================================================================== */
+.m3-surface {
+  background: var(--md-sys-color-surface-container-lowest);
+  border-radius: var(--md-sys-shape-xl);
+  padding: 20px;
+  border: 1px solid rgba(196, 199, 197, 0.45);
+}
+
+.m3-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.m3-kpi {
+  background: var(--md-sys-color-surface-container-lowest);
+  border-radius: var(--md-sys-shape-lg);
+  padding: 18px 20px;
+  border: 1px solid rgba(196, 199, 197, 0.45);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.m3-kpi--accent {
+  background: var(--md-sys-color-primary-container);
+  border-color: transparent;
+}
+
+.m3-kpi__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+  margin: 0 0 6px;
+}
+
+.m3-kpi__value {
+  font-family: var(--md-sys-font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+  margin: 0;
+}
+
+.m3-kpi__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--md-sys-shape-md);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-primary);
+  display: grid;
+  place-items: center;
+}
+
+.m3-kpi--accent .m3-kpi__icon {
+  background: var(--md-sys-color-surface);
+}
+
+/* ==========================================================================
+   Buttons (M3 Filled, Tonal, Outlined, Icon)
+   ========================================================================== */
+.m3-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--md-sys-shape-pill);
+  font-family: var(--md-sys-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.m3-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.m3-btn--filled {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.m3-btn--filled:hover:not(:disabled) {
+  box-shadow: var(--md-sys-elevation-1);
+  background: #094bb8;
+}
+
+.m3-btn--tonal {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-btn--tonal:hover:not(:disabled) {
+  background: #b1ddfa;
+}
+
+.m3-btn--outlined {
+  background: transparent;
+  border-color: var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface);
+}
+
+.m3-btn--outlined:hover:not(:disabled) {
+  background: var(--md-sys-color-surface-container);
+}
+
+.m3-btn--icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--md-sys-shape-pill);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-btn--icon:hover {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+
+.m3-btn--danger:hover {
+  background: var(--md-sys-color-error-bg);
+  color: var(--md-sys-color-error-fg);
+}
+
+/* ==========================================================================
+   Chips & Badges (M3 Tonal Status Chips)
+   ========================================================================== */
+.m3-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--md-sys-shape-sm);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.m3-chip--info {
+  background: var(--md-sys-color-info-bg);
+  color: var(--md-sys-color-info-fg);
+}
+
+.m3-chip--warning {
+  background: var(--md-sys-color-warning-bg);
+  color: var(--md-sys-color-warning-fg);
+}
+
+.m3-chip--success {
+  background: var(--md-sys-color-success-bg);
+  color: var(--md-sys-color-success-fg);
+}
+
+.m3-chip--error {
+  background: var(--md-sys-color-error-bg);
+  color: var(--md-sys-color-error-fg);
+}
+
+.m3-chip--neutral {
+  background: var(--md-sys-color-neutral-bg);
+  color: var(--md-sys-color-neutral-fg);
+}
+
+/* ==========================================================================
+   Toolbar & Filter Bar
+   ========================================================================== */
+.m3-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.m3-toolbar__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.m3-toolbar__title {
+  margin: 0;
+  font-family: var(--md-sys-font-display);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Data Table (Responsive)
+   ========================================================================== */
+.m3-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.m3-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.m3-table__th {
+  padding: 12px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  white-space: nowrap;
+}
+
+.m3-table__row {
+  transition: background-color 0.12s ease;
+}
+
+.m3-table__row:hover {
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.m3-table__td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--md-sys-color-surface-container-high);
+  vertical-align: middle;
+}
+
+.m3-table__mono {
+  font-family: var(--md-sys-font-mono);
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-table__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+/* ==========================================================================
+   Forms & Outlined Fields (M3 Outlined Inputs)
+   ========================================================================== */
+.m3-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.m3-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.m3-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.m3-field__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-field__control {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--md-sys-shape-sm);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-font-body);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.m3-field__control:focus {
+  border-color: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 1px var(--md-sys-color-primary);
+}
+
+.m3-field__control--textarea {
+  height: auto;
+  min-height: 84px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+/* ==========================================================================
+   Modal Dialog (M3 Basic Dialog)
+   ========================================================================== */
+.m3-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.42);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.m3-dialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--md-sys-color-surface);
+  border-radius: var(--md-sys-shape-xl);
+  padding: 24px;
+  box-shadow: var(--md-sys-elevation-2);
+}
+
+.m3-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.m3-dialog__title {
+  margin: 0;
+  font-family: var(--md-sys-font-display);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.m3-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* ==========================================================================
+   Snackbar & Empty States
+   ========================================================================== */
+.m3-snackbar {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 60;
+  padding: 12px 18px;
+  border-radius: var(--md-sys-shape-md);
+  background: #303030;
+  color: #f2f2f2;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--md-sys-elevation-2);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.m3-snackbar--error {
+  background: var(--md-sys-color-error-fg);
+  color: #ffffff;
+}
+
+.m3-empty {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ==========================================================================
+   Mobile Responsive (Bottom Navigation Bar)
+   ========================================================================== */
+@media (max-width: 768px) {
+  .m3-shell {
+    flex-direction: column;
+  }
+
+  .m3-rail {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: auto;
+    width: 100%;
+    height: 68px;
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 6px 8px;
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+    z-index: 40;
+  }
+
+  .m3-rail__brand {
+    display: none;
+  }
+
+  .m3-rail__nav {
+    flex-direction: row;
+    justify-content: space-around;
+  }
+
+  .m3-workspace {
+    padding: 12px 12px 84px;
+  }
+
+  .m3-topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,69 @@
+:root {
+  /* Material Design 3 — Google Workspace / Cloud Tonal Palette */
+  --md-sys-color-primary: #0b57d0;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #d3e3fd;
+  --md-sys-color-on-primary-container: #041e49;
+
+  --md-sys-color-secondary: #00639b;
+  --md-sys-color-secondary-container: #c2e7ff;
+  --md-sys-color-on-secondary-container: #001d35;
+
+  --md-sys-color-surface: #ffffff;
+  --md-sys-color-surface-dim: #f0f4f9;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f8fafd;
+  --md-sys-color-surface-container: #f0f4f9;
+  --md-sys-color-surface-container-high: #e9eef6;
+  --md-sys-color-surface-container-highest: #dde3ea;
+
+  --md-sys-color-on-surface: #1f1f1f;
+  --md-sys-color-on-surface-variant: #444746;
+  --md-sys-color-outline: #747775;
+  --md-sys-color-outline-variant: #c4c7c5;
+
+  /* Semantic Tonal Containers */
+  --md-sys-color-success-bg: #e6f4ea;
+  --md-sys-color-success-fg: #137333;
+  --md-sys-color-warning-bg: #fef7e0;
+  --md-sys-color-warning-fg: #b06000;
+  --md-sys-color-error-bg: #fce8e6;
+  --md-sys-color-error-fg: #b3261e;
+  --md-sys-color-info-bg: #e8f0fe;
+  --md-sys-color-info-fg: #1967d2;
+  --md-sys-color-neutral-bg: #f1f3f4;
+  --md-sys-color-neutral-fg: #444746;
+
+  /* Typography */
+  --md-sys-font-display: "Plus Jakarta Sans", "Roboto", system-ui, sans-serif;
+  --md-sys-font-body: "Roboto", system-ui, -apple-system, sans-serif;
+  --md-sys-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Shape & Elevation */
+  --md-sys-shape-sm: 8px;
+  --md-sys-shape-md: 12px;
+  --md-sys-shape-lg: 16px;
+  --md-sys-shape-xl: 24px;
+  --md-sys-shape-pill: 9999px;
+
+  --md-sys-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --md-sys-elevation-2: 0 4px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
