@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from "react";
-import { LogIn, Wrench } from "lucide-react";
+import { ArrowLeft, LogIn } from "lucide-react";
 import { helpdeskApi } from "../api/helpdesk";
 import { setStoredToken } from "../api/http";
 import type { AuthUser } from "../types/domain";
 
 interface LoginPageProps {
   onLoginSuccess: (user: AuthUser) => void;
+  onBackHome: () => void;
 }
 
-export function LoginPage({ onLoginSuccess }: LoginPageProps) {
+export function LoginPage({ onLoginSuccess, onBackHome }: LoginPageProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -43,11 +44,23 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
   return (
     <main className="m3-login">
       <section className="m3-login__card" aria-label="Iniciar sesión">
+        <button
+          type="button"
+          className="m3-btn m3-btn--outlined"
+          onClick={onBackHome}
+          style={{ alignSelf: "flex-start" }}
+        >
+          <ArrowLeft size={15} />
+          Volver al inicio
+        </button>
+
         <div className="m3-login__header">
-          <div className="m3-login__brand">
-            <Wrench size={24} />
-          </div>
-          <h1 className="m3-login__title">TechCare Help Desk</h1>
+          <img
+            src="/esm-logo.png"
+            alt="ESM Soluciones"
+            style={{ height: 52, width: "auto", objectFit: "contain" }}
+          />
+          <h1 className="m3-login__title">ESM Soluciones · Help Desk</h1>
           <p className="m3-login__subtitle">
             Inicia sesión para gestionar clientes, equipos y mantenimiento
           </p>

@@ -16,6 +16,7 @@ import { ModalDialog } from "./components/ModalDialog";
 import { ClientsPage } from "./pages/ClientsPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { EquipmentsPage } from "./pages/EquipmentsPage";
+import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { TicketsPage } from "./pages/TicketsPage";
 import type {
@@ -52,6 +53,7 @@ export function App() {
   const [authChecking, setAuthChecking] = useState<boolean>(
     () => getStoredToken() !== null,
   );
+  const [showLogin, setShowLogin] = useState(false);
   const [view, setView] = useState<NavView>("dashboard");
   const [clients, setClients] = useState<Client[]>([]);
   const [equipments, setEquipments] = useState<Equipment[]>([]);
@@ -165,7 +167,17 @@ export function App() {
   }
 
   if (!authUser) {
-    return <LoginPage onLoginSuccess={(user) => setAuthUser(user)} />;
+    return showLogin ? (
+      <LoginPage
+        onLoginSuccess={(user) => {
+          setAuthUser(user);
+          setShowLogin(false);
+        }}
+        onBackHome={() => setShowLogin(false)}
+      />
+    ) : (
+      <HomePage onOpenLogin={() => setShowLogin(true)} />
+    );
   }
 
   const currentMeta = VIEW_TITLES[view];
