@@ -47,7 +47,7 @@ export function ModalDialog({
             <X size={18} />
           </button>
         </div>
-        {children}
+        <div className="m3-dialog__body">{children}</div>
       </div>
     </div>
   );
