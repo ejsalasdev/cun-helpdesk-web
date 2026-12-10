@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Monitor,
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 import { helpdeskApi } from "./api/helpdesk";
 import { ApiError, clearStoredToken, getStoredToken } from "./api/http";
+import { ModalDialog } from "./components/ModalDialog";
 import { ClientsPage } from "./pages/ClientsPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { EquipmentsPage } from "./pages/EquipmentsPage";
@@ -56,6 +58,10 @@ export function App() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [loading, setLoading] = useState(false);
+  const [pwdModalOpen, setPwdModalOpen] = useState(false);
+  const [currentPwd, setCurrentPwd] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [pwdSubmitting, setPwdSubmitting] = useState(false);
   const [snackbar, setSnackbar] = useState<{
     message: string;
     isError: boolean;
@@ -164,6 +170,29 @@ export function App() {
 
   const currentMeta = VIEW_TITLES[view];
   const canDelete = authUser.role === "ADMIN";
+  const showPasswordModal = pwdModalOpen || authUser.must_change_password;
+
+  const handlePasswordChange = async (event: FormEvent) => {
+    event.preventDefault();
+    setPwdSubmitting(true);
+    try {
+      const updatedUser = await helpdeskApi.changePassword(currentPwd, newPwd);
+      setAuthUser(updatedUser);
+      setCurrentPwd("");
+      setNewPwd("");
+      setPwdModalOpen(false);
+      notify("Contraseña actualizada correctamente");
+    } catch (error) {
+      notify(
+        error instanceof Error
+          ? error.message
+          : "No se pudo actualizar la contraseña",
+        true,
+      );
+    } finally {
+      setPwdSubmitting(false);
+    }
+  };
 
   return (
     <div className="m3-shell">
@@ -258,6 +287,16 @@ export function App() {
             <button
               type="button"
               className="m3-btn m3-btn--outlined"
+              onClick={() => setPwdModalOpen(true)}
+              title="Cambiar contraseña"
+            >
+              <KeyRound size={15} />
+              Clave
+            </button>
+
+            <button
+              type="button"
+              className="m3-btn m3-btn--outlined"
               onClick={handleLogout}
               title="Cerrar sesión"
             >
@@ -317,6 +356,77 @@ export function App() {
           {snackbar.message}
         </div>
       )}
+
+      <ModalDialog
+        open={showPasswordModal}
+        title={
+          authUser.must_change_password
+            ? "Cambio obligatorio de contraseña temporal"
+            : "Cambiar contraseña"
+        }
+        onClose={() => {
+          if (!authUser.must_change_password) setPwdModalOpen(false);
+        }}
+      >
+        <form
+          className="m3-form"
+          onSubmit={(e) => void handlePasswordChange(e)}
+        >
+          {authUser.must_change_password && (
+            <p className="m3-topbar__subtitle">
+              Por seguridad, actualiza tu contraseña temporal antes de continuar.
+            </p>
+          )}
+          <div className="m3-field">
+            <label className="m3-field__label" htmlFor="pwd-current">
+              Contraseña actual *
+            </label>
+            <input
+              id="pwd-current"
+              type="password"
+              className="m3-field__control"
+              required
+              minLength={6}
+              value={currentPwd}
+              onChange={(e) => setCurrentPwd(e.target.value)}
+            />
+          </div>
+
+          <div className="m3-field">
+            <label className="m3-field__label" htmlFor="pwd-new">
+              Nueva contraseña (mín. 8 caracteres) *
+            </label>
+            <input
+              id="pwd-new"
+              type="password"
+              className="m3-field__control"
+              required
+              minLength={8}
+              value={newPwd}
+              onChange={(e) => setNewPwd(e.target.value)}
+            />
+          </div>
+
+          <div className="m3-dialog__footer">
+            {!authUser.must_change_password && (
+              <button
+                type="button"
+                className="m3-btn m3-btn--outlined"
+                onClick={() => setPwdModalOpen(false)}
+              >
+                Cancelar
+              </button>
+            )}
+            <button
+              type="submit"
+              className="m3-btn m3-btn--filled"
+              disabled={pwdSubmitting}
+            >
+              {pwdSubmitting ? "Guardando..." : "Actualizar contraseña"}
+            </button>
+          </div>
+        </form>
+      </ModalDialog>
     </div>
   );
 }

@@ -70,7 +70,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
               className="m3-field__control"
               required
               autoComplete="email"
-              placeholder="admin@techcare.co"
+              placeholder="edgar.salas@cun.edu.co"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -103,23 +103,34 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
         </form>
 
         <div className="m3-login__demo">
-          <p className="m3-login__demo-label">Cuentas de prueba (RBAC):</p>
+          <p className="m3-login__demo-label">Equipo del proyecto (acceso rápido):</p>
           <div className="m3-login__demo-actions">
             <button
               type="button"
               className="m3-btn m3-btn--tonal"
-              onClick={() => fillDemo("admin@techcare.co", "Admin123!")}
+              onClick={() => fillDemo("edgar.salas@cun.edu.co", "Admin123!")}
             >
-              Admin
+              Edgar (Admin)
             </button>
             <button
               type="button"
               className="m3-btn m3-btn--outlined"
-              onClick={() => fillDemo("tecnico@techcare.co", "Tecnico123!")}
+              onClick={() =>
+                fillDemo("john.mateusc@cun.edu.co", "Temporal2026!")
+              }
             >
-              Técnico
+              John (Técnico)
             </button>
           </div>
+          <button
+            type="button"
+            className="m3-btn m3-btn--outlined"
+            onClick={() =>
+              fillDemo("sebastian.mesag@cun.edu.co", "Temporal2026!")
+            }
+          >
+            Sebastian (Técnico)
+          </button>
         </div>
       </section>
     </main>
