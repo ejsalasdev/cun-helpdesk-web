@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { ArrowRight, Clock, LogIn, Mail, MapPin, Send } from "lucide-react";
+import { ArrowRight, Clock, LogIn, Mail, MapPin, Menu, Send, X } from "lucide-react";
 
 interface HomePageProps {
   onOpenLogin: () => void;
@@ -9,21 +9,21 @@ const SERVICES = [
   {
     title: "Mantenimiento de Computadores",
     description:
-      "Diagnóstico hardware/software, limpieza térmica, actualización de SSD/RAM y soporte preventivo para estaciones de trabajo.",
+      "Diagnóstico de hardware y software, limpieza térmica, actualización SSD/RAM y soporte preventivo para equipos de trabajo.",
     image: "/images/service-hardware.jpg",
-    alt: "Placa base y componentes de computador en mantenimiento",
+    alt: "Equipo portátil en revisión y mantenimiento técnico",
   },
   {
     title: "Soporte de Impresoras Corporativas",
     description:
-      "Reparación de fusores, rodillos, cabezales y mantenimiento de equipos multifuncionales de alto volumen.",
+      "Reparación de fusores, rodillos y cabezales para equipos multifuncionales de oficina y alto flujo de impresión.",
     image: "/images/service-printer.jpg",
     alt: "Impresora multifuncional corporativa en oficina",
   },
   {
     title: "Redes e Infraestructura TI",
     description:
-      "Cableado estructurado, configuración de switches, puntos de acceso y asesoría tecnológica para pymes.",
+      "Cableado estructurado, configuración de switches, puntos de acceso y asesoría tecnológica para empresas.",
     image: "/images/service-network.jpg",
     alt: "Rack de comunicaciones con switches Ethernet y cableado",
   },
@@ -61,12 +61,13 @@ const TEAM = [
   },
   {
     initials: "SM",
-    name: "Sebastian Mesa Galeano",
+    name: "Sebastián Mesa Galeano",
     role: "Gerente de Proyectos",
   },
 ];
 
 export function HomePage({ onOpenLogin }: HomePageProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [contactSent, setContactSent] = useState(false);
   const [senderName, setSenderName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
@@ -87,10 +88,9 @@ export function HomePage({ onOpenLogin }: HomePageProps) {
           <a href="#inicio" className="m3-landing-nav__brand">
             <img
               src="/esm-logo.png"
-              alt="Logo ESM Soluciones"
+              alt="ESM Soluciones"
               className="m3-landing-nav__logo"
             />
-            <span>ESM Soluciones</span>
           </a>
 
           <nav className="m3-landing-nav__links" aria-label="Secciones">
@@ -105,15 +105,53 @@ export function HomePage({ onOpenLogin }: HomePageProps) {
             </a>
           </nav>
 
-          <button
-            type="button"
-            className="m3-btn m3-btn--outlined"
-            onClick={onOpenLogin}
-          >
-            <LogIn size={16} />
-            Portal Help Desk
-          </button>
+          <div className="m3-landing-nav__actions">
+            <button
+              type="button"
+              className="m3-btn m3-btn--outlined"
+              onClick={onOpenLogin}
+            >
+              <LogIn size={16} />
+              Portal Help Desk
+            </button>
+
+            <button
+              type="button"
+              className="m3-landing-nav__toggle"
+              aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+            >
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
         </div>
+
+        {mobileMenuOpen && (
+          <nav className="m3-mobile-menu" aria-label="Menú móvil">
+            <a
+              href="#servicios"
+              className="m3-mobile-menu__link"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Servicios
+            </a>
+            <a
+              href="#nosotros"
+              className="m3-mobile-menu__link"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Nosotros
+            </a>
+            <a
+              href="#contacto"
+              className="m3-mobile-menu__link"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Contacto
+            </a>
+          </nav>
+        )}
       </header>
 
       <main className="m3-landing__main" id="inicio">
@@ -223,14 +261,17 @@ export function HomePage({ onOpenLogin }: HomePageProps) {
                 enviaremos una propuesta técnica a la medida.
               </p>
               <div className="m3-contact-info">
-                <span className="m3-contact-info__item">
+                <a
+                  href="mailto:contacto@esmsoluciones.lat"
+                  className="m3-contact-info__item m3-link"
+                >
                   <Mail size={16} /> contacto@esmsoluciones.lat
-                </span>
+                </a>
                 <span className="m3-contact-info__item">
                   <MapPin size={16} /> Bogotá D.C., Colombia
                 </span>
                 <span className="m3-contact-info__item">
-                  <Clock size={16} /> Lunes a Sábado · 8:00 a.m. – 6:00 p.m.
+                  <Clock size={16} /> Lunes a Sábado · 8:00–18:00
                 </span>
               </div>
             </div>
@@ -244,25 +285,27 @@ export function HomePage({ onOpenLogin }: HomePageProps) {
               <div className="m3-form__row">
                 <div className="m3-field">
                   <label className="m3-field__label" htmlFor="contact-name">
-                    Nombre o empresa
+                    Nombre o empresa *
                   </label>
                   <input
                     id="contact-name"
                     className="m3-field__control"
                     required
+                    placeholder="Ej. Clínica Norte S.A.S."
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
                   />
                 </div>
                 <div className="m3-field">
                   <label className="m3-field__label" htmlFor="contact-email">
-                    Correo de contacto
+                    Correo de contacto *
                   </label>
                   <input
                     id="contact-email"
                     type="email"
                     className="m3-field__control"
                     required
+                    placeholder="nombre@empresa.com"
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
                   />
@@ -270,12 +313,13 @@ export function HomePage({ onOpenLogin }: HomePageProps) {
               </div>
               <div className="m3-field">
                 <label className="m3-field__label" htmlFor="contact-msg">
-                  ¿En qué podemos ayudarte?
+                  ¿En qué podemos ayudarte? *
                 </label>
                 <textarea
                   id="contact-msg"
                   className="m3-field__control m3-field__control--textarea"
                   required
+                  placeholder="Describe brevemente los equipos o el servicio que requieres..."
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                 />
@@ -293,8 +337,27 @@ export function HomePage({ onOpenLogin }: HomePageProps) {
 
       <footer className="m3-footer">
         <div className="m3-footer__inner">
-          <strong>ESM Soluciones · Bogotá D.C.</strong>
-          <span>contacto@esmsoluciones.lat</span>
+          <span>
+            © {new Date().getFullYear()} ESM Soluciones · Bogotá D.C.
+          </span>
+          <div className="m3-footer__links">
+            <a href="mailto:contacto@esmsoluciones.lat" className="m3-link">
+              contacto@esmsoluciones.lat
+            </a>
+            <a href="#servicios" className="m3-link">
+              Servicios
+            </a>
+            <a
+              href="/portal"
+              className="m3-link"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenLogin();
+              }}
+            >
+              Portal Help Desk
+            </a>
+          </div>
         </div>
       </footer>
     </div>
