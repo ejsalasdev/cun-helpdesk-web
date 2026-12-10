@@ -26,6 +26,14 @@ export const helpdeskApi = {
     });
   },
   getMe: (): Promise<AuthUser> => requestJson<AuthUser>("/auth/me"),
+  changePassword: (
+    current_password: string,
+    new_password: string,
+  ): Promise<AuthUser> =>
+    requestJson<AuthUser>("/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify({ current_password, new_password }),
+    }),
 
   listClients: (): Promise<Client[]> => requestJson<Client[]>("/clients"),
   createClient: (payload: ClientPayload): Promise<Client> =>
