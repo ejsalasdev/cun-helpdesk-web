@@ -4,7 +4,10 @@ import {
   Headset,
   Leaf,
   LogIn,
+  Mail,
+  MapPin,
   Network,
+  Phone,
   ShieldCheck,
   Sparkles,
   Users,
@@ -16,27 +19,27 @@ interface HomePageProps {
 
 const SERVICES = [
   {
-    title: "Mantenimiento de Equipos",
+    title: "Mantenimiento de Equipos y Software",
     description:
-      "Diagnóstico, mantenimiento preventivo y correctivo de computadores, portátiles e impresoras corporativas.",
+      "Diagnóstico, mantenimiento preventivo y correctivo de computadores de escritorio, portátiles e impresoras corporativas.",
     icon: Cpu,
   },
   {
     title: "Instalación y Redes",
     description:
-      "Diseño, cableado estructurado y configuración de redes seguras para oficinas y comunidades.",
+      "Diseño, cableado estructurado y configuración de redes empresariales y conectividad para hogares y comunidades.",
     icon: Network,
   },
   {
     title: "Asesorías Personalizadas",
     description:
-      "Acompañamiento técnico y transformación digital adaptada a pymes y entornos educativos.",
+      "Acompañamiento técnico y modernización tecnológica adaptada a pymes, consultorios y entornos educativos.",
     icon: Headset,
   },
   {
-    title: "Innovación Sostenible",
+    title: "Innovación y Sostenibilidad",
     description:
-      "Extensión de vida útil de hardware y optimización energética responsable.",
+      "Extensión de la vida útil del hardware y optimización energética para reducir costos e impacto ambiental.",
     icon: Leaf,
   },
 ];
@@ -44,37 +47,38 @@ const SERVICES = [
 const VALUES = [
   {
     name: "Calidad",
-    detail: "Excelencia en cada intervención técnica y seguimiento de tickets.",
+    detail:
+      "Excelencia en cada intervención técnica, garantizando equipos estables y clientes satisfechos.",
   },
   {
     name: "Innovación",
-    detail: "Plataforma cloud moderna con trazabilidad en tiempo real.",
+    detail:
+      "Mejora continua y adopción de herramientas modernas para resolver retos tecnológicos.",
   },
   {
     name: "Compromiso",
-    detail: "Atención oportuna enfocada en continuidad operativa.",
+    detail:
+      "Atención oportuna y dedicada enfocada en la continuidad operativa de tu negocio.",
   },
   {
     name: "Confianza",
-    detail: "Transparencia en diagnósticos, costos y niveles de acceso.",
+    detail:
+      "Transparencia en diagnósticos, tiempos de respuesta y presupuestos claros.",
   },
 ];
 
 const TEAM = [
   {
-    name: "Edgar José Salas",
-    role: "Director de Operaciones · Admin",
-    email: "edgar.salas@cun.edu.co",
+    name: "John Edisson Mateus",
+    role: "CEO & Dirección Estratégica",
   },
   {
-    name: "John Edisson Mateus",
-    role: "CEO · Soporte Técnico",
-    email: "john.mateusc@cun.edu.co",
+    name: "Edgar José Salas",
+    role: "Director de Operaciones",
   },
   {
     name: "Sebastian Mesa Galeano",
-    role: "Gerente de Proyectos · Soporte Técnico",
-    email: "sebastian.mesag@cun.edu.co",
+    role: "Gerente de Proyectos",
   },
 ];
 
@@ -97,16 +101,19 @@ export function HomePage({ onOpenLogin }: HomePageProps) {
               Servicios
             </a>
             <a href="#nosotros" className="m3-landing-nav__link">
-              Misión y Valores
+              Nosotros
             </a>
             <a href="#equipo" className="m3-landing-nav__link">
               Equipo
+            </a>
+            <a href="#contacto" className="m3-landing-nav__link">
+              Contacto
             </a>
           </nav>
 
           <button
             type="button"
-            className="m3-btn m3-btn--filled"
+            className="m3-btn m3-btn--outlined"
             onClick={onOpenLogin}
           >
             <LogIn size={16} />
@@ -120,28 +127,24 @@ export function HomePage({ onOpenLogin }: HomePageProps) {
           <div className="m3-hero__content">
             <span className="m3-chip m3-chip--info">
               <Sparkles size={13} />
-              Plataforma Help Desk & Mantenimiento TI
+              Soluciones Tecnológicas Integrales
             </span>
             <h1 className="m3-hero__title">
-              Impulsando tu futuro con soluciones tecnológicas confiables
+              Impulsando tu futuro con soporte técnico e infraestructura confiable
             </h1>
             <p className="m3-hero__desc">
-              En <strong>ESM Soluciones</strong> conectamos empresas y
-              comunidades con soporte técnico especializado, mantenimiento de
-              equipos de cómputo e impresión y gestión centralizada de órdenes
-              de servicio en la nube.
+              En <strong>ESM Soluciones</strong> ayudamos a empresas,
+              consultorios y comunidades a mantener su tecnología funcionando al
+              100%: mantenimiento especializado de computadores e impresoras,
+              redes y asesoría digital a la medida.
             </p>
             <div className="m3-hero__actions">
-              <button
-                type="button"
-                className="m3-btn m3-btn--filled"
-                onClick={onOpenLogin}
-              >
-                Ingresar al Portal
+              <a href="#contacto" className="m3-btn m3-btn--filled">
+                Solicitar asesoría
                 <ArrowRight size={16} />
-              </button>
+              </a>
               <a href="#servicios" className="m3-btn m3-btn--tonal">
-                Explorar servicios
+                Ver servicios
               </a>
             </div>
           </div>
@@ -154,7 +157,7 @@ export function HomePage({ onOpenLogin }: HomePageProps) {
             />
             <span className="m3-chip m3-chip--success">
               <ShieldCheck size={13} />
-              Operación Cloud · GCP + Neon PostgreSQL
+              Soporte Certificado · Bogotá y Región
             </span>
           </div>
         </section>
@@ -202,23 +205,54 @@ export function HomePage({ onOpenLogin }: HomePageProps) {
           </div>
           <div className="m3-grid">
             {TEAM.map((member) => (
-              <article className="m3-feature-card" key={member.email}>
+              <article className="m3-feature-card" key={member.name}>
                 <div className="m3-feature-card__icon">
                   <Users size={20} />
                 </div>
                 <h3 className="m3-feature-card__title">{member.name}</h3>
                 <p className="m3-feature-card__text">{member.role}</p>
-                <span className="m3-table__mono">{member.email}</span>
               </article>
             ))}
+          </div>
+        </section>
+
+        <section id="contacto">
+          <div className="m3-section__head">
+            <p className="m3-section__eyebrow">Atención directa</p>
+            <h2 className="m3-section__title">Contáctanos</h2>
+          </div>
+          <div className="m3-grid">
+            <article className="m3-feature-card">
+              <div className="m3-feature-card__icon">
+                <Mail size={20} />
+              </div>
+              <h3 className="m3-feature-card__title">Correo Comercial</h3>
+              <p className="m3-feature-card__text">esmsoluciones@gmail.com</p>
+            </article>
+            <article className="m3-feature-card">
+              <div className="m3-feature-card__icon">
+                <Phone size={20} />
+              </div>
+              <h3 className="m3-feature-card__title">Línea de Atención</h3>
+              <p className="m3-feature-card__text">+57 301 576 5867</p>
+            </article>
+            <article className="m3-feature-card">
+              <div className="m3-feature-card__icon">
+                <MapPin size={20} />
+              </div>
+              <h3 className="m3-feature-card__title">Sede Principal</h3>
+              <p className="m3-feature-card__text">
+                Cra. 30 Paralela NQS, Bogotá D.C.
+              </p>
+            </article>
           </div>
         </section>
       </main>
 
       <footer className="m3-footer">
         <div className="m3-footer__inner">
-          <strong>ESM Soluciones · Bogotá D.C.</strong>
-          <span>Cra. 30 Paralela NQS · esmsoluciones@gmail.com · +57 301 576 5867</span>
+          <strong>ESM Soluciones · Tecnología y Mantenimiento</strong>
+          <span>esmsoluciones@gmail.com · +57 301 576 5867</span>
         </div>
       </footer>
     </div>
