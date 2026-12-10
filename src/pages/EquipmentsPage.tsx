@@ -8,6 +8,7 @@ import type {
   EquipmentCategory,
   EquipmentPayload,
 } from "../types/domain";
+import { EQUIPMENT_CATEGORY_LABELS } from "../utils/labels";
 
 interface EquipmentsPageProps {
   clients: Client[];
@@ -17,13 +18,9 @@ interface EquipmentsPageProps {
   onNotify: (message: string, isError?: boolean) => void;
 }
 
-const CATEGORIES: EquipmentCategory[] = [
-  "COMPUTADOR",
-  "PORTATIL",
-  "IMPRESORA",
-  "RED",
-  "OTRO",
-];
+const CATEGORIES = Object.keys(
+  EQUIPMENT_CATEGORY_LABELS,
+) as EquipmentCategory[];
 
 export function EquipmentsPage({
   clients,
@@ -32,6 +29,7 @@ export function EquipmentsPage({
   onRefresh,
   onNotify,
 }: EquipmentsPageProps) {
+  const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<EquipmentCategory | "">("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Equipment | null>(null);
@@ -46,9 +44,18 @@ export function EquipmentsPage({
   });
 
   const clientMap = new Map(clients.map((c) => [c.id, c.name]));
-  const visibleEquipments = categoryFilter
-    ? equipments.filter((eq) => eq.category === categoryFilter)
-    : equipments;
+  const normalizedQuery = search.trim().toLowerCase();
+
+  const visibleEquipments = equipments.filter((eq) => {
+    if (categoryFilter && eq.category !== categoryFilter) return false;
+    if (normalizedQuery) {
+      const owner = clientMap.get(eq.client_id) ?? "";
+      const haystack =
+        `${eq.brand} ${eq.model} ${eq.serial_number} ${owner}`.toLowerCase();
+      if (!haystack.includes(normalizedQuery)) return false;
+    }
+    return true;
+  });
 
   const openCreate = () => {
     setEditing(null);
@@ -82,6 +89,9 @@ export function EquipmentsPage({
     try {
       const payload: EquipmentPayload = {
         ...form,
+        brand: form.brand.trim(),
+        model: form.model.trim(),
+        serial_number: form.serial_number.trim(),
         notes: form.notes?.trim() ? form.notes.trim() : null,
       };
       if (editing) {
@@ -124,11 +134,19 @@ export function EquipmentsPage({
       <div className="m3-toolbar">
         <div className="m3-toolbar__filters">
           <h2 className="m3-toolbar__title">
-            Inventario de Equipos ({visibleEquipments.length})
+            Equipos ({visibleEquipments.length})
           </h2>
+          <input
+            type="search"
+            aria-label="Buscar equipos"
+            className="m3-field__control m3-field__control--inline"
+            placeholder="Buscar marca, serial o cliente..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
           <select
             aria-label="Filtrar por categoría"
-            className="m3-field__control"
+            className="m3-field__control m3-field__control--inline"
             value={categoryFilter}
             onChange={(e) =>
               setCategoryFilter(e.target.value as EquipmentCategory | "")
@@ -137,7 +155,7 @@ export function EquipmentsPage({
             <option value="">Todas las categorías</option>
             {CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
-                {cat}
+                {EQUIPMENT_CATEGORY_LABELS[cat]}
               </option>
             ))}
           </select>
@@ -156,59 +174,109 @@ export function EquipmentsPage({
       {visibleEquipments.length === 0 ? (
         <p className="m3-empty">No hay equipos para el filtro seleccionado.</p>
       ) : (
-        <div className="m3-table-wrap">
-          <table className="m3-table">
-            <thead>
-              <tr>
-                <th className="m3-table__th">ID</th>
-                <th className="m3-table__th">Categoría</th>
-                <th className="m3-table__th">Marca / Modelo</th>
-                <th className="m3-table__th">N° Serie</th>
-                <th className="m3-table__th">Cliente</th>
-                <th className="m3-table__th">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleEquipments.map((eq) => (
-                <tr className="m3-table__row" key={eq.id}>
-                  <td className="m3-table__td m3-table__mono">#{eq.id}</td>
-                  <td className="m3-table__td">
-                    <span className="m3-chip m3-chip--neutral">{eq.category}</span>
-                  </td>
-                  <td className="m3-table__td">
-                    {eq.brand} {eq.model}
-                  </td>
-                  <td className="m3-table__td m3-table__mono">{eq.serial_number}</td>
-                  <td className="m3-table__td">
-                    {clientMap.get(eq.client_id) ?? `Cliente #${eq.client_id}`}
-                  </td>
-                  <td className="m3-table__td">
-                    <div className="m3-table__actions">
-                      <button
-                        type="button"
-                        className="m3-btn m3-btn--icon"
-                        onClick={() => openEdit(eq)}
-                        aria-label={`Editar ${eq.model}`}
-                      >
-                        <Pencil size={15} />
-                      </button>
-                      {canDelete && (
+        <>
+          <div className="m3-table-wrap">
+            <table className="m3-table">
+              <thead>
+                <tr>
+                  <th className="m3-table__th">ID</th>
+                  <th className="m3-table__th">Categoría</th>
+                  <th className="m3-table__th">Marca / Modelo</th>
+                  <th className="m3-table__th">N° Serie</th>
+                  <th className="m3-table__th">Cliente</th>
+                  <th className="m3-table__th m3-table__th--right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleEquipments.map((eq) => (
+                  <tr className="m3-table__row" key={eq.id}>
+                    <td className="m3-table__td m3-table__mono">#{eq.id}</td>
+                    <td className="m3-table__td">
+                      <span className="m3-chip m3-chip--neutral">
+                        {EQUIPMENT_CATEGORY_LABELS[eq.category]}
+                      </span>
+                    </td>
+                    <td className="m3-table__td">
+                      {eq.brand} {eq.model}
+                    </td>
+                    <td className="m3-table__td m3-table__mono">
+                      {eq.serial_number}
+                    </td>
+                    <td className="m3-table__td">
+                      {clientMap.get(eq.client_id) ?? `Cliente #${eq.client_id}`}
+                    </td>
+                    <td className="m3-table__td">
+                      <div className="m3-table__actions">
                         <button
                           type="button"
-                          className="m3-btn m3-btn--icon m3-btn--danger"
-                          onClick={() => void handleDelete(eq)}
-                          aria-label={`Eliminar ${eq.model}`}
+                          className="m3-btn m3-btn--icon"
+                          onClick={() => openEdit(eq)}
+                          aria-label={`Editar ${eq.model}`}
                         >
-                          <Trash2 size={15} />
+                          <Pencil size={15} />
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                        {canDelete && (
+                          <button
+                            type="button"
+                            className="m3-btn m3-btn--icon m3-btn--danger"
+                            onClick={() => void handleDelete(eq)}
+                            aria-label={`Eliminar ${eq.model}`}
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="m3-mobile-cards">
+            {visibleEquipments.map((eq) => (
+              <article className="m3-mobile-card" key={eq.id}>
+                <div className="m3-mobile-card__top">
+                  <p className="m3-mobile-card__title">
+                    {eq.brand} {eq.model}
+                  </p>
+                  <span className="m3-chip m3-chip--neutral">
+                    {EQUIPMENT_CATEGORY_LABELS[eq.category]}
+                  </span>
+                </div>
+                <div className="m3-mobile-card__meta">
+                  <span className="m3-table__mono">{eq.serial_number}</span>
+                  <span>
+                    · {clientMap.get(eq.client_id) ?? `Cliente #${eq.client_id}`}
+                  </span>
+                </div>
+                <div className="m3-mobile-card__footer">
+                  <span className="m3-table__mono">ID #{eq.id}</span>
+                  <div className="m3-table__actions">
+                    <button
+                      type="button"
+                      className="m3-btn m3-btn--icon"
+                      onClick={() => openEdit(eq)}
+                      aria-label={`Editar ${eq.model}`}
+                    >
+                      <Pencil size={15} />
+                    </button>
+                    {canDelete && (
+                      <button
+                        type="button"
+                        className="m3-btn m3-btn--icon m3-btn--danger"
+                        onClick={() => void handleDelete(eq)}
+                        aria-label={`Eliminar ${eq.model}`}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
       )}
 
       <ModalDialog
@@ -255,7 +323,7 @@ export function EquipmentsPage({
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
-                    {cat}
+                    {EQUIPMENT_CATEGORY_LABELS[cat]}
                   </option>
                 ))}
               </select>
@@ -271,6 +339,7 @@ export function EquipmentsPage({
                 id="eq-brand"
                 className="m3-field__control"
                 required
+                placeholder="Ej. Lenovo, Epson, HP"
                 value={form.brand}
                 onChange={(e) => setForm({ ...form, brand: e.target.value })}
               />
@@ -284,6 +353,7 @@ export function EquipmentsPage({
                 id="eq-model"
                 className="m3-field__control"
                 required
+                placeholder="Ej. ThinkPad T14"
                 value={form.model}
                 onChange={(e) => setForm({ ...form, model: e.target.value })}
               />
@@ -299,6 +369,7 @@ export function EquipmentsPage({
               className="m3-field__control"
               required
               minLength={3}
+              placeholder="Ej. LEN-T14-99412"
               value={form.serial_number}
               onChange={(e) =>
                 setForm({ ...form, serial_number: e.target.value })
@@ -314,6 +385,7 @@ export function EquipmentsPage({
               id="eq-notes"
               className="m3-field__control m3-field__control--textarea"
               maxLength={500}
+              placeholder="Accesorios recibidos, estado físico, observaciones..."
               value={form.notes ?? ""}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
             />

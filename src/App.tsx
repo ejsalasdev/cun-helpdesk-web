@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   Ticket as TicketIcon,
   Users,
-  Wrench,
 } from "lucide-react";
 import { helpdeskApi } from "./api/helpdesk";
 import { ApiError, clearStoredToken, getStoredToken } from "./api/http";
@@ -28,6 +27,20 @@ import type {
 } from "./types/domain";
 
 type NavView = "dashboard" | "tickets" | "equipments" | "clients";
+
+const VIEW_PATHS: Record<NavView, string> = {
+  dashboard: "/portal",
+  tickets: "/portal/tickets",
+  equipments: "/portal/equipos",
+  clients: "/portal/clientes",
+};
+
+function resolveViewFromPath(pathname: string): NavView {
+  if (pathname.startsWith("/portal/tickets")) return "tickets";
+  if (pathname.startsWith("/portal/equipos")) return "equipments";
+  if (pathname.startsWith("/portal/clientes")) return "clients";
+  return "dashboard";
+}
 
 const VIEW_TITLES: Record<NavView, { title: string; subtitle: string }> = {
   dashboard: {
@@ -56,12 +69,14 @@ export function App() {
   const [showLogin, setShowLogin] = useState<boolean>(() =>
     window.location.pathname.startsWith("/portal"),
   );
-  const [view, setView] = useState<NavView>("dashboard");
+  const [view, setView] = useState<NavView>(() =>
+    resolveViewFromPath(window.location.pathname),
+  );
   const [clients, setClients] = useState<Client[]>([]);
   const [equipments, setEquipments] = useState<Equipment[]>([]);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [health, setHealth] = useState<HealthStatus | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [pwdModalOpen, setPwdModalOpen] = useState(false);
   const [currentPwd, setCurrentPwd] = useState("");
   const [newPwd, setNewPwd] = useState("");
@@ -74,6 +89,14 @@ export function App() {
   const notify = useCallback((message: string, isError = false) => {
     setSnackbar({ message, isError });
     window.setTimeout(() => setSnackbar(null), 4000);
+  }, []);
+
+  const navigatePanel = useCallback((target: NavView) => {
+    const targetPath = VIEW_PATHS[target];
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, "", targetPath);
+    }
+    setView(target);
   }, []);
 
   const openPortalRoute = useCallback(() => {
@@ -92,7 +115,9 @@ export function App() {
 
   useEffect(() => {
     const handlePopState = () => {
-      setShowLogin(window.location.pathname.startsWith("/portal"));
+      const path = window.location.pathname;
+      setShowLogin(path.startsWith("/portal"));
+      setView(resolveViewFromPath(path));
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
@@ -165,19 +190,23 @@ export function App() {
   useEffect(() => {
     if (!authUser) return;
     let active = true;
-    fetchSnapshot().catch((error: unknown) => {
-      if (!active) return;
-      if (error instanceof ApiError && error.status === 401) {
-        handleLogout();
-        return;
-      }
-      notify(
-        error instanceof Error
-          ? error.message
-          : "No se pudo conectar con la API",
-        true,
-      );
-    });
+    fetchSnapshot()
+      .catch((error: unknown) => {
+        if (!active) return;
+        if (error instanceof ApiError && error.status === 401) {
+          handleLogout();
+          return;
+        }
+        notify(
+          error instanceof Error
+            ? error.message
+            : "No se pudo conectar con la API",
+          true,
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -195,6 +224,7 @@ export function App() {
     return showLogin ? (
       <LoginPage
         onLoginSuccess={(user) => {
+          setLoading(true);
           setAuthUser(user);
           if (!window.location.pathname.startsWith("/portal")) {
             window.history.replaceState(null, "", "/portal");
@@ -237,8 +267,15 @@ export function App() {
   return (
     <div className="m3-shell">
       <aside className="m3-rail" aria-label="Navegación principal">
-        <div className="m3-rail__brand" title="TechCare Help Desk">
-          <Wrench size={22} />
+        <div
+          className="m3-rail__brand"
+          title="ESM Soluciones · Portal Help Desk"
+        >
+          <img
+            src="/favicon.svg"
+            alt="ESM Soluciones"
+            className="m3-rail__brand-img"
+          />
         </div>
         <nav className="m3-rail__nav">
           <button
@@ -246,7 +283,7 @@ export function App() {
             className={`m3-rail__item ${
               view === "dashboard" ? "m3-rail__item--active" : ""
             }`}
-            onClick={() => setView("dashboard")}
+            onClick={() => navigatePanel("dashboard")}
           >
             <span className="m3-rail__indicator">
               <LayoutDashboard size={20} />
@@ -259,7 +296,7 @@ export function App() {
             className={`m3-rail__item ${
               view === "tickets" ? "m3-rail__item--active" : ""
             }`}
-            onClick={() => setView("tickets")}
+            onClick={() => navigatePanel("tickets")}
           >
             <span className="m3-rail__indicator">
               <TicketIcon size={20} />
@@ -272,7 +309,7 @@ export function App() {
             className={`m3-rail__item ${
               view === "equipments" ? "m3-rail__item--active" : ""
             }`}
-            onClick={() => setView("equipments")}
+            onClick={() => navigatePanel("equipments")}
           >
             <span className="m3-rail__indicator">
               <Monitor size={20} />
@@ -285,7 +322,7 @@ export function App() {
             className={`m3-rail__item ${
               view === "clients" ? "m3-rail__item--active" : ""
             }`}
-            onClick={() => setView("clients")}
+            onClick={() => navigatePanel("clients")}
           >
             <span className="m3-rail__indicator">
               <Users size={20} />
@@ -302,6 +339,12 @@ export function App() {
             <p className="m3-topbar__subtitle">{currentMeta.subtitle}</p>
           </div>
           <div className="m3-topbar__actions">
+            {health?.database === "connected" && (
+              <span className="m3-status-dot" title="Servicio operativo">
+                En línea
+              </span>
+            )}
+
             <span className="m3-user-pill">
               <ShieldCheck size={14} />
               {authUser.full_name}
@@ -331,7 +374,7 @@ export function App() {
               title="Cambiar contraseña"
             >
               <KeyRound size={15} />
-              Clave
+              Cambiar clave
             </button>
 
             <button
@@ -351,8 +394,8 @@ export function App() {
             clients={clients}
             equipments={equipments}
             tickets={tickets}
-            health={health}
-            onNavigateTickets={() => setView("tickets")}
+            loading={loading}
+            onNavigateTickets={() => navigatePanel("tickets")}
           />
         )}
 

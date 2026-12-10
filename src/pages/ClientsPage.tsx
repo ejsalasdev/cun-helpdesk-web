@@ -3,6 +3,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { helpdeskApi } from "../api/helpdesk";
 import { ModalDialog } from "../components/ModalDialog";
 import type { Client, ClientPayload, ClientType } from "../types/domain";
+import { CLIENT_TYPE_LABELS } from "../utils/labels";
 
 interface ClientsPageProps {
   clients: Client[];
@@ -10,6 +11,8 @@ interface ClientsPageProps {
   onRefresh: () => Promise<void>;
   onNotify: (message: string, isError?: boolean) => void;
 }
+
+const CLIENT_TYPES = Object.keys(CLIENT_TYPE_LABELS) as ClientType[];
 
 const EMPTY_FORM: ClientPayload = {
   name: "",
@@ -25,10 +28,23 @@ export function ClientsPage({
   onRefresh,
   onNotify,
 }: ClientsPageProps) {
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState<ClientType | "">("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);
   const [form, setForm] = useState<ClientPayload>(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
+
+  const normalizedQuery = search.trim().toLowerCase();
+  const visibleClients = clients.filter((client) => {
+    if (typeFilter && client.client_type !== typeFilter) return false;
+    if (normalizedQuery) {
+      const haystack =
+        `${client.name} ${client.email} ${client.phone}`.toLowerCase();
+      if (!haystack.includes(normalizedQuery)) return false;
+    }
+    return true;
+  });
 
   const openCreate = () => {
     setEditing(null);
@@ -54,6 +70,8 @@ export function ClientsPage({
     try {
       const payload: ClientPayload = {
         ...form,
+        name: form.name.trim(),
+        phone: form.phone.trim(),
         address: form.address?.trim() ? form.address.trim() : null,
       };
       if (editing) {
@@ -94,72 +112,150 @@ export function ClientsPage({
   return (
     <section className="m3-surface">
       <div className="m3-toolbar">
-        <h2 className="m3-toolbar__title">Directorio de Clientes ({clients.length})</h2>
-        <button type="button" className="m3-btn m3-btn--filled" onClick={openCreate}>
+        <div className="m3-toolbar__filters">
+          <h2 className="m3-toolbar__title">
+            Clientes ({visibleClients.length})
+          </h2>
+          <input
+            type="search"
+            aria-label="Buscar clientes"
+            className="m3-field__control m3-field__control--inline"
+            placeholder="Buscar nombre, correo o teléfono..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <select
+            aria-label="Filtrar por tipo de cliente"
+            className="m3-field__control m3-field__control--inline"
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value as ClientType | "")}
+          >
+            <option value="">Todos los tipos</option>
+            {CLIENT_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {CLIENT_TYPE_LABELS[t]}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          type="button"
+          className="m3-btn m3-btn--filled"
+          onClick={openCreate}
+        >
           <Plus size={16} /> Nuevo cliente
         </button>
       </div>
 
-      {clients.length === 0 ? (
-        <p className="m3-empty">No hay clientes registrados.</p>
+      {visibleClients.length === 0 ? (
+        <p className="m3-empty">No hay clientes para el filtro seleccionado.</p>
       ) : (
-        <div className="m3-table-wrap">
-          <table className="m3-table">
-            <thead>
-              <tr>
-                <th className="m3-table__th">ID</th>
-                <th className="m3-table__th">Nombre / Razón social</th>
-                <th className="m3-table__th">Tipo</th>
-                <th className="m3-table__th">Correo</th>
-                <th className="m3-table__th">Teléfono</th>
-                <th className="m3-table__th">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {clients.map((client) => (
-                <tr className="m3-table__row" key={client.id}>
-                  <td className="m3-table__td m3-table__mono">#{client.id}</td>
-                  <td className="m3-table__td">{client.name}</td>
-                  <td className="m3-table__td">
-                    <span
-                      className={`m3-chip ${
-                        client.client_type === "EMPRESA"
-                          ? "m3-chip--info"
-                          : "m3-chip--neutral"
-                      }`}
-                    >
-                      {client.client_type}
-                    </span>
-                  </td>
-                  <td className="m3-table__td m3-table__mono">{client.email}</td>
-                  <td className="m3-table__td">{client.phone}</td>
-                  <td className="m3-table__td">
-                    <div className="m3-table__actions">
-                      <button
-                        type="button"
-                        className="m3-btn m3-btn--icon"
-                        onClick={() => openEdit(client)}
-                        aria-label={`Editar ${client.name}`}
+        <>
+          <div className="m3-table-wrap">
+            <table className="m3-table">
+              <thead>
+                <tr>
+                  <th className="m3-table__th">ID</th>
+                  <th className="m3-table__th">Nombre / Razón social</th>
+                  <th className="m3-table__th">Tipo</th>
+                  <th className="m3-table__th">Correo</th>
+                  <th className="m3-table__th">Teléfono</th>
+                  <th className="m3-table__th m3-table__th--right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleClients.map((client) => (
+                  <tr className="m3-table__row" key={client.id}>
+                    <td className="m3-table__td m3-table__mono">#{client.id}</td>
+                    <td className="m3-table__td">{client.name}</td>
+                    <td className="m3-table__td">
+                      <span
+                        className={`m3-chip ${
+                          client.client_type === "EMPRESA"
+                            ? "m3-chip--info"
+                            : "m3-chip--neutral"
+                        }`}
                       >
-                        <Pencil size={15} />
-                      </button>
-                      {canDelete && (
+                        {CLIENT_TYPE_LABELS[client.client_type]}
+                      </span>
+                    </td>
+                    <td className="m3-table__td">{client.email}</td>
+                    <td className="m3-table__td">{client.phone}</td>
+                    <td className="m3-table__td">
+                      <div className="m3-table__actions">
                         <button
                           type="button"
-                          className="m3-btn m3-btn--icon m3-btn--danger"
-                          onClick={() => void handleDelete(client)}
-                          aria-label={`Eliminar ${client.name}`}
+                          className="m3-btn m3-btn--icon"
+                          onClick={() => openEdit(client)}
+                          aria-label={`Editar ${client.name}`}
                         >
-                          <Trash2 size={15} />
+                          <Pencil size={15} />
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                        {canDelete && (
+                          <button
+                            type="button"
+                            className="m3-btn m3-btn--icon m3-btn--danger"
+                            onClick={() => void handleDelete(client)}
+                            aria-label={`Eliminar ${client.name}`}
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="m3-mobile-cards">
+            {visibleClients.map((client) => (
+              <article className="m3-mobile-card" key={client.id}>
+                <div className="m3-mobile-card__top">
+                  <p className="m3-mobile-card__title">{client.name}</p>
+                  <span
+                    className={`m3-chip ${
+                      client.client_type === "EMPRESA"
+                        ? "m3-chip--info"
+                        : "m3-chip--neutral"
+                    }`}
+                  >
+                    {CLIENT_TYPE_LABELS[client.client_type]}
+                  </span>
+                </div>
+                <div className="m3-mobile-card__meta">
+                  <span>{client.email}</span>
+                  <span>· {client.phone}</span>
+                </div>
+                <div className="m3-mobile-card__footer">
+                  <span className="m3-table__mono">ID #{client.id}</span>
+                  <div className="m3-table__actions">
+                    <button
+                      type="button"
+                      className="m3-btn m3-btn--icon"
+                      onClick={() => openEdit(client)}
+                      aria-label={`Editar ${client.name}`}
+                    >
+                      <Pencil size={15} />
+                    </button>
+                    {canDelete && (
+                      <button
+                        type="button"
+                        className="m3-btn m3-btn--icon m3-btn--danger"
+                        onClick={() => void handleDelete(client)}
+                        aria-label={`Eliminar ${client.name}`}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
       )}
 
       <ModalDialog
@@ -178,6 +274,7 @@ export function ClientsPage({
               required
               minLength={2}
               maxLength={120}
+              placeholder="Ej. Clínica Dental Norte S.A.S."
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
@@ -193,6 +290,7 @@ export function ClientsPage({
                 type="email"
                 className="m3-field__control"
                 required
+                placeholder="contacto@empresa.com"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />
@@ -208,6 +306,7 @@ export function ClientsPage({
                 required
                 minLength={7}
                 maxLength={30}
+                placeholder="+57 300 000 0000"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
               />
@@ -227,8 +326,11 @@ export function ClientsPage({
                   setForm({ ...form, client_type: e.target.value as ClientType })
                 }
               >
-                <option value="PERSONA">PERSONA</option>
-                <option value="EMPRESA">EMPRESA</option>
+                {CLIENT_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {CLIENT_TYPE_LABELS[t]}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -240,6 +342,7 @@ export function ClientsPage({
                 id="client-address"
                 className="m3-field__control"
                 maxLength={255}
+                placeholder="Ej. Calle 93 # 14-20, Bogotá"
                 value={form.address ?? ""}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
               />
