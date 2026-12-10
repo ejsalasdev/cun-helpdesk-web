@@ -547,3 +547,99 @@
     align-items: flex-start;
   }
 }
+
+/* ==========================================================================
+   Login View & User Session Pill (Material Design 3)
+   ========================================================================== */
+.m3-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--md-sys-color-surface-container);
+}
+
+.m3-login__card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--md-sys-color-surface);
+  border-radius: var(--md-sys-shape-xl);
+  padding: 32px 28px;
+  border: 1px solid rgba(196, 199, 197, 0.55);
+  box-shadow: var(--md-sys-elevation-2);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.m3-login__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.m3-login__brand {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--md-sys-shape-lg);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  display: grid;
+  place-items: center;
+}
+
+.m3-login__title {
+  margin: 0;
+  font-family: var(--md-sys-font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.m3-login__subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-login__error {
+  padding: 10px 12px;
+  border-radius: var(--md-sys-shape-sm);
+  background: var(--md-sys-color-error-bg);
+  color: var(--md-sys-color-error-fg);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.m3-login__demo {
+  padding-top: 12px;
+  border-top: 1px solid var(--md-sys-color-surface-container-high);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.m3-login__demo-label {
+  margin: 0;
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  text-align: center;
+}
+
+.m3-login__demo-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.m3-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: var(--md-sys-shape-pill);
+  background: var(--md-sys-color-surface-container);
+  font-size: 12px;
+  font-weight: 500;
+}

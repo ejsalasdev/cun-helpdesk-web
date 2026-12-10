@@ -12,6 +12,7 @@ import type {
 interface EquipmentsPageProps {
   clients: Client[];
   equipments: Equipment[];
+  canDelete: boolean;
   onRefresh: () => Promise<void>;
   onNotify: (message: string, isError?: boolean) => void;
 }
@@ -27,6 +28,7 @@ const CATEGORIES: EquipmentCategory[] = [
 export function EquipmentsPage({
   clients,
   equipments,
+  canDelete,
   onRefresh,
   onNotify,
 }: EquipmentsPageProps) {
@@ -190,14 +192,16 @@ export function EquipmentsPage({
                       >
                         <Pencil size={15} />
                       </button>
-                      <button
-                        type="button"
-                        className="m3-btn m3-btn--icon m3-btn--danger"
-                        onClick={() => void handleDelete(eq)}
-                        aria-label={`Eliminar ${eq.model}`}
-                      >
-                        <Trash2 size={15} />
-                      </button>
+                      {canDelete && (
+                        <button
+                          type="button"
+                          className="m3-btn m3-btn--icon m3-btn--danger"
+                          onClick={() => void handleDelete(eq)}
+                          aria-label={`Eliminar ${eq.model}`}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

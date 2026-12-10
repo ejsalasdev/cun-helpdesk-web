@@ -1,18 +1,28 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   LayoutDashboard,
+  LogOut,
   Monitor,
   RefreshCw,
+  ShieldCheck,
   Ticket as TicketIcon,
   Users,
   Wrench,
 } from "lucide-react";
 import { helpdeskApi } from "./api/helpdesk";
+import { ApiError, clearStoredToken, getStoredToken } from "./api/http";
 import { ClientsPage } from "./pages/ClientsPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { EquipmentsPage } from "./pages/EquipmentsPage";
+import { LoginPage } from "./pages/LoginPage";
 import { TicketsPage } from "./pages/TicketsPage";
-import type { Client, Equipment, HealthStatus, Ticket } from "./types/domain";
+import type {
+  AuthUser,
+  Client,
+  Equipment,
+  HealthStatus,
+  Ticket,
+} from "./types/domain";
 
 type NavView = "dashboard" | "tickets" | "equipments" | "clients";
 
@@ -36,12 +46,16 @@ const VIEW_TITLES: Record<NavView, { title: string; subtitle: string }> = {
 };
 
 export function App() {
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authChecking, setAuthChecking] = useState<boolean>(
+    () => getStoredToken() !== null,
+  );
   const [view, setView] = useState<NavView>("dashboard");
   const [clients, setClients] = useState<Client[]>([]);
   const [equipments, setEquipments] = useState<Equipment[]>([]);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [health, setHealth] = useState<HealthStatus | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [snackbar, setSnackbar] = useState<{
     message: string;
     isError: boolean;
@@ -50,6 +64,15 @@ export function App() {
   const notify = useCallback((message: string, isError = false) => {
     setSnackbar({ message, isError });
     window.setTimeout(() => setSnackbar(null), 4000);
+  }, []);
+
+  const handleLogout = useCallback(() => {
+    clearStoredToken();
+    setAuthUser(null);
+    setClients([]);
+    setEquipments([]);
+    setTickets([]);
+    setView("dashboard");
   }, []);
 
   const fetchSnapshot = useCallback(async () => {
@@ -71,6 +94,11 @@ export function App() {
     try {
       await fetchSnapshot();
     } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        handleLogout();
+        notify("Sesión expirada. Inicia sesión nuevamente.", true);
+        return;
+      }
       notify(
         error instanceof Error
           ? error.message
@@ -80,30 +108,62 @@ export function App() {
     } finally {
       setLoading(false);
     }
-  }, [fetchSnapshot, notify]);
+  }, [fetchSnapshot, handleLogout, notify]);
 
   useEffect(() => {
+    if (!getStoredToken()) return;
     let active = true;
-    fetchSnapshot()
-      .catch((error: unknown) => {
-        if (active) {
-          notify(
-            error instanceof Error
-              ? error.message
-              : "No se pudo conectar con la API",
-            true,
-          );
-        }
+    helpdeskApi
+      .getMe()
+      .then((user) => {
+        if (active) setAuthUser(user);
+      })
+      .catch(() => {
+        if (active) clearStoredToken();
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setAuthChecking(false);
       });
     return () => {
       active = false;
     };
-  }, [fetchSnapshot, notify]);
+  }, []);
+
+  useEffect(() => {
+    if (!authUser) return;
+    let active = true;
+    fetchSnapshot().catch((error: unknown) => {
+      if (!active) return;
+      if (error instanceof ApiError && error.status === 401) {
+        handleLogout();
+        return;
+      }
+      notify(
+        error instanceof Error
+          ? error.message
+          : "No se pudo conectar con la API",
+        true,
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, [authUser, fetchSnapshot, handleLogout, notify]);
+
+  if (authChecking) {
+    return (
+      <main className="m3-login">
+        <p className="m3-login__subtitle">Verificando sesión...</p>
+      </main>
+    );
+  }
+
+  if (!authUser) {
+    return <LoginPage onLoginSuccess={(user) => setAuthUser(user)} />;
+  }
 
   const currentMeta = VIEW_TITLES[view];
+  const canDelete = authUser.role === "ADMIN";
 
   return (
     <div className="m3-shell">
@@ -173,6 +233,18 @@ export function App() {
             <p className="m3-topbar__subtitle">{currentMeta.subtitle}</p>
           </div>
           <div className="m3-topbar__actions">
+            <span className="m3-user-pill">
+              <ShieldCheck size={14} />
+              {authUser.full_name}
+              <span
+                className={`m3-chip ${
+                  canDelete ? "m3-chip--info" : "m3-chip--neutral"
+                }`}
+              >
+                {authUser.role}
+              </span>
+            </span>
+
             <button
               type="button"
               className="m3-btn m3-btn--outlined"
@@ -181,6 +253,16 @@ export function App() {
             >
               <RefreshCw size={15} />
               {loading ? "Sincronizando..." : "Actualizar"}
+            </button>
+
+            <button
+              type="button"
+              className="m3-btn m3-btn--outlined"
+              onClick={handleLogout}
+              title="Cerrar sesión"
+            >
+              <LogOut size={15} />
+              Salir
             </button>
           </div>
         </header>
@@ -199,6 +281,7 @@ export function App() {
           <TicketsPage
             equipments={equipments}
             tickets={tickets}
+            canDelete={canDelete}
             onRefresh={loadAll}
             onNotify={notify}
           />
@@ -208,6 +291,7 @@ export function App() {
           <EquipmentsPage
             clients={clients}
             equipments={equipments}
+            canDelete={canDelete}
             onRefresh={loadAll}
             onNotify={notify}
           />
@@ -216,6 +300,7 @@ export function App() {
         {view === "clients" && (
           <ClientsPage
             clients={clients}
+            canDelete={canDelete}
             onRefresh={loadAll}
             onNotify={notify}
           />

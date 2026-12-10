@@ -14,6 +14,7 @@ import type {
 interface TicketsPageProps {
   equipments: Equipment[];
   tickets: Ticket[];
+  canDelete: boolean;
   onRefresh: () => Promise<void>;
   onNotify: (message: string, isError?: boolean) => void;
 }
@@ -31,6 +32,7 @@ const PRIORITIES: TicketPriority[] = ["BAJA", "MEDIA", "ALTA", "CRITICA"];
 export function TicketsPage({
   equipments,
   tickets,
+  canDelete,
   onRefresh,
   onNotify,
 }: TicketsPageProps) {
@@ -236,14 +238,16 @@ export function TicketsPage({
                         >
                           <Pencil size={15} />
                         </button>
-                        <button
-                          type="button"
-                          className="m3-btn m3-btn--icon m3-btn--danger"
-                          onClick={() => void handleDelete(ticket)}
-                          aria-label={`Eliminar ticket #${ticket.id}`}
-                        >
-                          <Trash2 size={15} />
-                        </button>
+                        {canDelete && (
+                          <button
+                            type="button"
+                            className="m3-btn m3-btn--icon m3-btn--danger"
+                            onClick={() => void handleDelete(ticket)}
+                            aria-label={`Eliminar ticket #${ticket.id}`}
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

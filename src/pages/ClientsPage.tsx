@@ -6,6 +6,7 @@ import type { Client, ClientPayload, ClientType } from "../types/domain";
 
 interface ClientsPageProps {
   clients: Client[];
+  canDelete: boolean;
   onRefresh: () => Promise<void>;
   onNotify: (message: string, isError?: boolean) => void;
 }
@@ -18,7 +19,12 @@ const EMPTY_FORM: ClientPayload = {
   address: "",
 };
 
-export function ClientsPage({ clients, onRefresh, onNotify }: ClientsPageProps) {
+export function ClientsPage({
+  clients,
+  canDelete,
+  onRefresh,
+  onNotify,
+}: ClientsPageProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);
   const [form, setForm] = useState<ClientPayload>(EMPTY_FORM);
@@ -137,14 +143,16 @@ export function ClientsPage({ clients, onRefresh, onNotify }: ClientsPageProps) 
                       >
                         <Pencil size={15} />
                       </button>
-                      <button
-                        type="button"
-                        className="m3-btn m3-btn--icon m3-btn--danger"
-                        onClick={() => void handleDelete(client)}
-                        aria-label={`Eliminar ${client.name}`}
-                      >
-                        <Trash2 size={15} />
-                      </button>
+                      {canDelete && (
+                        <button
+                          type="button"
+                          className="m3-btn m3-btn--icon m3-btn--danger"
+                          onClick={() => void handleDelete(client)}
+                          aria-label={`Eliminar ${client.name}`}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
