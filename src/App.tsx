@@ -53,7 +53,9 @@ export function App() {
   const [authChecking, setAuthChecking] = useState<boolean>(
     () => getStoredToken() !== null,
   );
-  const [showLogin, setShowLogin] = useState(false);
+  const [showLogin, setShowLogin] = useState<boolean>(() =>
+    window.location.pathname.startsWith("/portal"),
+  );
   const [view, setView] = useState<NavView>("dashboard");
   const [clients, setClients] = useState<Client[]>([]);
   const [equipments, setEquipments] = useState<Equipment[]>([]);
@@ -74,6 +76,28 @@ export function App() {
     window.setTimeout(() => setSnackbar(null), 4000);
   }, []);
 
+  const openPortalRoute = useCallback(() => {
+    if (!window.location.pathname.startsWith("/portal")) {
+      window.history.pushState(null, "", "/portal");
+    }
+    setShowLogin(true);
+  }, []);
+
+  const openHomeRoute = useCallback(() => {
+    if (window.location.pathname !== "/") {
+      window.history.pushState(null, "", "/");
+    }
+    setShowLogin(false);
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setShowLogin(window.location.pathname.startsWith("/portal"));
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
   const handleLogout = useCallback(() => {
     clearStoredToken();
     setAuthUser(null);
@@ -81,7 +105,8 @@ export function App() {
     setEquipments([]);
     setTickets([]);
     setView("dashboard");
-  }, []);
+    openHomeRoute();
+  }, [openHomeRoute]);
 
   const fetchSnapshot = useCallback(async () => {
     const [healthRes, clientsRes, equipmentsRes, ticketsRes] =
@@ -171,12 +196,15 @@ export function App() {
       <LoginPage
         onLoginSuccess={(user) => {
           setAuthUser(user);
+          if (!window.location.pathname.startsWith("/portal")) {
+            window.history.replaceState(null, "", "/portal");
+          }
           setShowLogin(false);
         }}
-        onBackHome={() => setShowLogin(false)}
+        onBackHome={openHomeRoute}
       />
     ) : (
-      <HomePage onOpenLogin={() => setShowLogin(true)} />
+      <HomePage onOpenLogin={openPortalRoute} />
     );
   }
 
