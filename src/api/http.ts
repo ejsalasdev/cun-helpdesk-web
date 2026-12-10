@@ -1,5 +1,4 @@
-const DEFAULT_API_URL =
-  "https://helpdesk-api-759834802864.us-east1.run.app/api/v1";
+const DEFAULT_API_URL = "https://api.esmsoluciones.lat/api/v1";
 
 export const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL || DEFAULT_API_URL;
