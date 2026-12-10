@@ -1,5 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Clock, LogIn, Mail, MapPin, Menu, Send, X } from "lucide-react";
+import esmLogo from "../assets/esm-logo.png";
+import heroSupportImg from "../assets/images/hero-support.jpg";
+import serviceHardwareImg from "../assets/images/service-hardware.jpg";
+import serviceNetworkImg from "../assets/images/service-network.jpg";
+import servicePrinterImg from "../assets/images/service-printer.jpg";
 
 interface HomePageProps {
   onOpenLogin: () => void;
@@ -10,21 +15,21 @@ const SERVICES = [
     title: "Mantenimiento de Computadores",
     description:
       "Diagnóstico de hardware y software, limpieza térmica, actualización SSD/RAM y soporte preventivo para equipos de trabajo.",
-    image: "/images/service-hardware.jpg",
+    image: serviceHardwareImg,
     alt: "Equipo portátil en revisión y mantenimiento técnico",
   },
   {
     title: "Soporte de Impresoras Corporativas",
     description:
       "Reparación de fusores, rodillos y cabezales para equipos multifuncionales de oficina y alto flujo de impresión.",
-    image: "/images/service-printer.jpg",
+    image: servicePrinterImg,
     alt: "Impresora multifuncional corporativa en oficina",
   },
   {
     title: "Redes e Infraestructura TI",
     description:
       "Cableado estructurado, configuración de switches, puntos de acceso y asesoría tecnológica para empresas.",
-    image: "/images/service-network.jpg",
+    image: serviceNetworkImg,
     alt: "Rack de comunicaciones con switches Ethernet y cableado",
   },
 ];
@@ -87,7 +92,7 @@ export function HomePage({ onOpenLogin }: HomePageProps) {
         <div className="m3-landing-nav__inner">
           <a href="#inicio" className="m3-landing-nav__brand">
             <img
-              src="/esm-logo.png"
+              src={esmLogo}
               alt="ESM Soluciones"
               className="m3-landing-nav__logo"
             />
@@ -179,7 +184,7 @@ export function HomePage({ onOpenLogin }: HomePageProps) {
 
           <div className="m3-hero__media">
             <img
-              src="/images/hero-support.jpg"
+              src={heroSupportImg}
               alt="Estación de trabajo corporativa atendida por ESM Soluciones"
               className="m3-hero__photo"
             />

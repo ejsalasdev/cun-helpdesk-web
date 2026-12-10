@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowLeft, Eye, EyeOff, LogIn } from "lucide-react";
 import { helpdeskApi } from "../api/helpdesk";
 import { setStoredToken } from "../api/http";
+import esmLogo from "../assets/esm-logo.png";
 import type { AuthUser } from "../types/domain";
 
 interface LoginPageProps {
@@ -44,7 +45,7 @@ export function LoginPage({ onLoginSuccess, onBackHome }: LoginPageProps) {
         <section className="m3-login__card" aria-label="Iniciar sesión">
           <div className="m3-login__header">
             <img
-              src="/esm-logo.png"
+              src={esmLogo}
               alt="ESM Soluciones"
               style={{ height: 52, width: "auto", objectFit: "contain" }}
             />
