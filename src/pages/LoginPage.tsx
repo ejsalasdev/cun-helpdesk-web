@@ -15,11 +15,12 @@ export function LoginPage({ onLoginSuccess, onBackHome }: LoginPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const performLogin = async (targetEmail: string, targetPassword: string) => {
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
     setError(null);
     setSubmitting(true);
     try {
-      const response = await helpdeskApi.login(targetEmail, targetPassword);
+      const response = await helpdeskApi.login(email.trim(), password);
       setStoredToken(response.access_token);
       onLoginSuccess(response.user);
     } catch (err) {
@@ -29,16 +30,6 @@ export function LoginPage({ onLoginSuccess, onBackHome }: LoginPageProps) {
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    void performLogin(email, password);
-  };
-
-  const fillDemo = (demoEmail: string, demoPass: string) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
   };
 
   return (
@@ -60,9 +51,9 @@ export function LoginPage({ onLoginSuccess, onBackHome }: LoginPageProps) {
             alt="ESM Soluciones"
             style={{ height: 52, width: "auto", objectFit: "contain" }}
           />
-          <h1 className="m3-login__title">ESM Soluciones · Help Desk</h1>
+          <h1 className="m3-login__title">Portal Interno · Help Desk</h1>
           <p className="m3-login__subtitle">
-            Inicia sesión para gestionar clientes, equipos y mantenimiento
+            Acceso exclusivo para personal autorizado de ESM Soluciones
           </p>
         </div>
 
@@ -72,10 +63,10 @@ export function LoginPage({ onLoginSuccess, onBackHome }: LoginPageProps) {
           </div>
         )}
 
-        <form className="m3-form" onSubmit={handleSubmit}>
+        <form className="m3-form" onSubmit={(e) => void handleSubmit(e)}>
           <div className="m3-field">
             <label className="m3-field__label" htmlFor="login-email">
-              Correo corporativo
+              Correo institucional o corporativo
             </label>
             <input
               id="login-email"
@@ -83,7 +74,7 @@ export function LoginPage({ onLoginSuccess, onBackHome }: LoginPageProps) {
               className="m3-field__control"
               required
               autoComplete="email"
-              placeholder="edgar.salas@cun.edu.co"
+              placeholder="usuario@empresa.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -114,37 +105,6 @@ export function LoginPage({ onLoginSuccess, onBackHome }: LoginPageProps) {
             {submitting ? "Verificando..." : "Ingresar"}
           </button>
         </form>
-
-        <div className="m3-login__demo">
-          <p className="m3-login__demo-label">Equipo del proyecto (acceso rápido):</p>
-          <div className="m3-login__demo-actions">
-            <button
-              type="button"
-              className="m3-btn m3-btn--tonal"
-              onClick={() => fillDemo("edgar.salas@cun.edu.co", "Admin123!")}
-            >
-              Edgar (Admin)
-            </button>
-            <button
-              type="button"
-              className="m3-btn m3-btn--outlined"
-              onClick={() =>
-                fillDemo("john.mateusc@cun.edu.co", "Temporal2026!")
-              }
-            >
-              John (Técnico)
-            </button>
-          </div>
-          <button
-            type="button"
-            className="m3-btn m3-btn--outlined"
-            onClick={() =>
-              fillDemo("sebastian.mesag@cun.edu.co", "Temporal2026!")
-            }
-          >
-            Sebastian (Técnico)
-          </button>
-        </div>
       </section>
     </main>
   );
