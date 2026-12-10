@@ -1,5 +1,6 @@
 import { requestJson } from "./http";
 import type {
+  AuthUser,
   Client,
   ClientPayload,
   Equipment,
@@ -11,10 +12,20 @@ import type {
   TicketPriority,
   TicketStatus,
   TicketUpdatePayload,
+  TokenResponse,
 } from "../types/domain";
 
 export const helpdeskApi = {
   getHealth: (): Promise<HealthStatus> => requestJson<HealthStatus>("/health"),
+
+  login: (email: string, password: string): Promise<TokenResponse> => {
+    const body = new URLSearchParams({ username: email, password });
+    return requestJson<TokenResponse>("/auth/login", {
+      method: "POST",
+      body,
+    });
+  },
+  getMe: (): Promise<AuthUser> => requestJson<AuthUser>("/auth/me"),
 
   listClients: (): Promise<Client[]> => requestJson<Client[]>("/clients"),
   createClient: (payload: ClientPayload): Promise<Client> =>

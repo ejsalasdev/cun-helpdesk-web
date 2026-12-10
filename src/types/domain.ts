@@ -1,3 +1,20 @@
+export type UserRole = "ADMIN" | "TECNICO";
+
+export interface AuthUser {
+  id: number;
+  full_name: string;
+  email: string;
+  role: UserRole;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface TokenResponse {
+  access_token: string;
+  token_type: string;
+  user: AuthUser;
+}
+
 export type ClientType = "PERSONA" | "EMPRESA";
 
 export type EquipmentCategory =
