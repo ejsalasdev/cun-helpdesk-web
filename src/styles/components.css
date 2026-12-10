@@ -643,3 +643,223 @@
   font-size: 12px;
   font-weight: 500;
 }
+
+/* ==========================================================================
+   Public Home / Landing Page — ESM Soluciones (Material Design 3 + BEM)
+   ========================================================================== */
+.m3-landing {
+  min-height: 100vh;
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  display: flex;
+  flex-direction: column;
+}
+
+.m3-landing-nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(196, 199, 197, 0.5);
+}
+
+.m3-landing-nav__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.m3-landing-nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-font-display);
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.m3-landing-nav__logo {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+}
+
+.m3-landing-nav__links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.m3-landing-nav__link {
+  text-decoration: none;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.m3-landing-nav__link:hover {
+  color: var(--md-sys-color-primary);
+}
+
+.m3-landing__main {
+  flex: 1;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.m3-hero {
+  background: var(--md-sys-color-surface);
+  border-radius: var(--md-sys-shape-xl);
+  padding: 40px 36px;
+  border: 1px solid rgba(196, 199, 197, 0.5);
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  align-items: center;
+  gap: 28px;
+}
+
+.m3-hero__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.m3-hero__title {
+  margin: 0;
+  font-family: var(--md-sys-font-display);
+  font-size: clamp(26px, 3.6vw, 38px);
+  line-height: 1.18;
+  font-weight: 700;
+}
+
+.m3-hero__desc {
+  margin: 0;
+  font-size: 15px;
+  color: var(--md-sys-color-on-surface-variant);
+  max-width: 60ch;
+}
+
+.m3-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.m3-hero__visual {
+  background: var(--md-sys-color-surface-container);
+  border-radius: var(--md-sys-shape-xl);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.m3-hero__logo {
+  max-width: 220px;
+  width: 100%;
+  height: auto;
+}
+
+.m3-section__head {
+  margin-bottom: 18px;
+}
+
+.m3-section__eyebrow {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--md-sys-color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.m3-section__title {
+  margin: 0;
+  font-family: var(--md-sys-font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.m3-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.m3-feature-card {
+  background: var(--md-sys-color-surface);
+  border-radius: var(--md-sys-shape-lg);
+  padding: 20px;
+  border: 1px solid rgba(196, 199, 197, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.m3-feature-card__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--md-sys-shape-md);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  display: grid;
+  place-items: center;
+}
+
+.m3-feature-card__title {
+  margin: 0;
+  font-family: var(--md-sys-font-display);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.m3-feature-card__text {
+  margin: 0;
+  font-size: 13px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-footer {
+  background: var(--md-sys-color-surface);
+  border-top: 1px solid rgba(196, 199, 197, 0.5);
+  padding: 24px 20px;
+}
+
+.m3-footer__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+@media (max-width: 768px) {
+  .m3-landing-nav__links {
+    display: none;
+  }
+
+  .m3-hero {
+    grid-template-columns: 1fr;
+    padding: 24px 20px;
+  }
+}
