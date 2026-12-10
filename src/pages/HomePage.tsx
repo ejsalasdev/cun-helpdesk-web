@@ -1,17 +1,5 @@
-import {
-  ArrowRight,
-  Cpu,
-  Headset,
-  Leaf,
-  LogIn,
-  Mail,
-  MapPin,
-  Network,
-  Phone,
-  ShieldCheck,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { ArrowRight, Clock, LogIn, Mail, MapPin, Send } from "lucide-react";
 
 interface HomePageProps {
   onOpenLogin: () => void;
@@ -19,70 +7,79 @@ interface HomePageProps {
 
 const SERVICES = [
   {
-    title: "Mantenimiento de Equipos y Software",
+    title: "Mantenimiento de Computadores",
     description:
-      "Diagnóstico, mantenimiento preventivo y correctivo de computadores de escritorio, portátiles e impresoras corporativas.",
-    icon: Cpu,
+      "Diagnóstico hardware/software, limpieza térmica, actualización de SSD/RAM y soporte preventivo para estaciones de trabajo.",
+    image: "/images/service-hardware.jpg",
+    alt: "Placa base y componentes de computador en mantenimiento",
   },
   {
-    title: "Instalación y Redes",
+    title: "Soporte de Impresoras Corporativas",
     description:
-      "Diseño, cableado estructurado y configuración de redes empresariales y conectividad para hogares y comunidades.",
-    icon: Network,
+      "Reparación de fusores, rodillos, cabezales y mantenimiento de equipos multifuncionales de alto volumen.",
+    image: "/images/service-printer.jpg",
+    alt: "Impresora multifuncional corporativa en oficina",
   },
   {
-    title: "Asesorías Personalizadas",
+    title: "Redes e Infraestructura TI",
     description:
-      "Acompañamiento técnico y modernización tecnológica adaptada a pymes, consultorios y entornos educativos.",
-    icon: Headset,
-  },
-  {
-    title: "Innovación y Sostenibilidad",
-    description:
-      "Extensión de la vida útil del hardware y optimización energética para reducir costos e impacto ambiental.",
-    icon: Leaf,
+      "Cableado estructurado, configuración de switches, puntos de acceso y asesoría tecnológica para pymes.",
+    image: "/images/service-network.jpg",
+    alt: "Rack de comunicaciones con switches Ethernet y cableado",
   },
 ];
 
-const VALUES = [
+const PRINCIPLES = [
   {
-    name: "Calidad",
-    detail:
-      "Excelencia en cada intervención técnica, garantizando equipos estables y clientes satisfechos.",
+    name: "Calidad técnica",
+    detail: "Intervenciones documentadas y pruebas funcionales antes de cada entrega.",
   },
   {
-    name: "Innovación",
-    detail:
-      "Mejora continua y adopción de herramientas modernas para resolver retos tecnológicos.",
+    name: "Trazabilidad real",
+    detail: "Seguimiento claro de diagnósticos, repuestos y costos estimados.",
   },
   {
     name: "Compromiso",
-    detail:
-      "Atención oportuna y dedicada enfocada en la continuidad operativa de tu negocio.",
+    detail: "Respuesta oportuna orientada a la continuidad de tu operación.",
   },
   {
-    name: "Confianza",
-    detail:
-      "Transparencia en diagnósticos, tiempos de respuesta y presupuestos claros.",
+    name: "Sostenibilidad",
+    detail: "Extendemos la vida útil de tus equipos reduciendo desperdicio electrónico.",
   },
 ];
 
 const TEAM = [
   {
+    initials: "JM",
     name: "John Edisson Mateus",
     role: "CEO & Dirección Estratégica",
   },
   {
+    initials: "ES",
     name: "Edgar José Salas",
     role: "Director de Operaciones",
   },
   {
+    initials: "SM",
     name: "Sebastian Mesa Galeano",
     role: "Gerente de Proyectos",
   },
 ];
 
 export function HomePage({ onOpenLogin }: HomePageProps) {
+  const [contactSent, setContactSent] = useState(false);
+  const [senderName, setSenderName] = useState("");
+  const [senderEmail, setSenderEmail] = useState("");
+  const [message, setMessage] = useState("");
+
+  const handleContactSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    setContactSent(true);
+    setSenderName("");
+    setSenderEmail("");
+    setMessage("");
+  };
+
   return (
     <div className="m3-landing">
       <header className="m3-landing-nav">
@@ -103,9 +100,6 @@ export function HomePage({ onOpenLogin }: HomePageProps) {
             <a href="#nosotros" className="m3-landing-nav__link">
               Nosotros
             </a>
-            <a href="#equipo" className="m3-landing-nav__link">
-              Equipo
-            </a>
             <a href="#contacto" className="m3-landing-nav__link">
               Contacto
             </a>
@@ -125,134 +119,182 @@ export function HomePage({ onOpenLogin }: HomePageProps) {
       <main className="m3-landing__main" id="inicio">
         <section className="m3-hero">
           <div className="m3-hero__content">
-            <span className="m3-chip m3-chip--info">
-              <Sparkles size={13} />
-              Soluciones Tecnológicas Integrales
-            </span>
+            <p className="m3-hero__kicker">Bogotá D.C. · Soporte TI Empresarial</p>
             <h1 className="m3-hero__title">
-              Impulsando tu futuro con soporte técnico e infraestructura confiable
+              Infraestructura y mantenimiento tecnológico sin interrupciones
             </h1>
             <p className="m3-hero__desc">
-              En <strong>ESM Soluciones</strong> ayudamos a empresas,
-              consultorios y comunidades a mantener su tecnología funcionando al
-              100%: mantenimiento especializado de computadores e impresoras,
-              redes y asesoría digital a la medida.
+              En <strong>ESM Soluciones</strong> mantenemos operativa la
+              tecnología de tu empresa: soporte especializado en computadores,
+              impresoras corporativas y redes estructuradas.
             </p>
             <div className="m3-hero__actions">
               <a href="#contacto" className="m3-btn m3-btn--filled">
-                Solicitar asesoría
+                Solicitar diagnóstico
                 <ArrowRight size={16} />
               </a>
               <a href="#servicios" className="m3-btn m3-btn--tonal">
-                Ver servicios
+                Explorar servicios
               </a>
             </div>
           </div>
 
-          <div className="m3-hero__visual">
+          <div className="m3-hero__media">
             <img
-              src="/esm-logo.png"
-              alt="ESM Soluciones"
-              className="m3-hero__logo"
+              src="/images/hero-support.jpg"
+              alt="Estación de trabajo corporativa atendida por ESM Soluciones"
+              className="m3-hero__photo"
             />
-            <span className="m3-chip m3-chip--success">
-              <ShieldCheck size={13} />
-              Soporte Certificado · Bogotá y Región
-            </span>
           </div>
         </section>
 
         <section id="servicios">
           <div className="m3-section__head">
-            <p className="m3-section__eyebrow">Lo que hacemos</p>
-            <h2 className="m3-section__title">Nuestros Servicios</h2>
+            <p className="m3-section__eyebrow">Portafolio</p>
+            <h2 className="m3-section__title">Servicios Especializados</h2>
           </div>
-          <div className="m3-grid">
-            {SERVICES.map((service) => {
-              const Icon = service.icon;
-              return (
-                <article className="m3-feature-card" key={service.title}>
-                  <div className="m3-feature-card__icon">
-                    <Icon size={20} />
-                  </div>
+          <div className="m3-media-grid">
+            {SERVICES.map((service) => (
+              <article className="m3-media-card" key={service.title}>
+                <img
+                  src={service.image}
+                  alt={service.alt}
+                  className="m3-media-card__img"
+                />
+                <div className="m3-media-card__body">
                   <h3 className="m3-feature-card__title">{service.title}</h3>
                   <p className="m3-feature-card__text">{service.description}</p>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        <section id="nosotros">
-          <div className="m3-section__head">
-            <p className="m3-section__eyebrow">Misión y Principios</p>
-            <h2 className="m3-section__title">Por qué elegir ESM Soluciones</h2>
-          </div>
-          <div className="m3-grid">
-            {VALUES.map((item) => (
-              <article className="m3-feature-card" key={item.name}>
-                <h3 className="m3-feature-card__title">{item.name}</h3>
-                <p className="m3-feature-card__text">{item.detail}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="equipo">
-          <div className="m3-section__head">
-            <p className="m3-section__eyebrow">Talento humano</p>
-            <h2 className="m3-section__title">Nuestro Equipo</h2>
-          </div>
-          <div className="m3-grid">
-            {TEAM.map((member) => (
-              <article className="m3-feature-card" key={member.name}>
-                <div className="m3-feature-card__icon">
-                  <Users size={20} />
                 </div>
-                <h3 className="m3-feature-card__title">{member.name}</h3>
-                <p className="m3-feature-card__text">{member.role}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <section id="contacto">
-          <div className="m3-section__head">
-            <p className="m3-section__eyebrow">Atención directa</p>
-            <h2 className="m3-section__title">Contáctanos</h2>
-          </div>
-          <div className="m3-grid">
-            <article className="m3-feature-card">
-              <div className="m3-feature-card__icon">
-                <Mail size={20} />
-              </div>
-              <h3 className="m3-feature-card__title">Correo Comercial</h3>
-              <p className="m3-feature-card__text">esmsoluciones@gmail.com</p>
-            </article>
-            <article className="m3-feature-card">
-              <div className="m3-feature-card__icon">
-                <Phone size={20} />
-              </div>
-              <h3 className="m3-feature-card__title">Línea de Atención</h3>
-              <p className="m3-feature-card__text">+57 301 576 5867</p>
-            </article>
-            <article className="m3-feature-card">
-              <div className="m3-feature-card__icon">
-                <MapPin size={20} />
-              </div>
-              <h3 className="m3-feature-card__title">Sede Principal</h3>
-              <p className="m3-feature-card__text">
-                Cra. 30 Paralela NQS, Bogotá D.C.
+        <section id="nosotros" className="m3-surface">
+          <div className="m3-split">
+            <div>
+              <p className="m3-section__eyebrow">Nuestra trayectoria</p>
+              <h2 className="m3-section__title">Sobre ESM Soluciones</h2>
+              <p className="m3-hero__desc" style={{ marginTop: 10 }}>
+                Nacimos con el propósito de acercar soporte técnico confiable y
+                conectividad a empresas y comunidades, combinando rigor técnico
+                con cercanía en el servicio.
               </p>
-            </article>
+
+              <div className="m3-principles">
+                {PRINCIPLES.map((item) => (
+                  <div className="m3-principle" key={item.name}>
+                    <h3 className="m3-principle__title">{item.name}</h3>
+                    <p className="m3-principle__text">{item.detail}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="m3-section__eyebrow">Liderazgo</p>
+              <h3 className="m3-section__title" style={{ marginBottom: 14 }}>
+                Equipo Directivo
+              </h3>
+              <div className="m3-team-list">
+                {TEAM.map((member) => (
+                  <div className="m3-team-row" key={member.name}>
+                    <div className="m3-avatar" aria-hidden="true">
+                      {member.initials}
+                    </div>
+                    <div>
+                      <h4 className="m3-feature-card__title">{member.name}</h4>
+                      <p className="m3-feature-card__text">{member.role}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="contacto" className="m3-surface">
+          <div className="m3-split">
+            <div>
+              <p className="m3-section__eyebrow">Atención comercial</p>
+              <h2 className="m3-section__title">Agenda una asesoría</h2>
+              <p className="m3-hero__desc" style={{ marginTop: 8 }}>
+                Cuéntanos qué equipos o infraestructura necesitas intervenir y te
+                enviaremos una propuesta técnica a la medida.
+              </p>
+              <div className="m3-contact-info">
+                <span className="m3-contact-info__item">
+                  <Mail size={16} /> contacto@esmsoluciones.lat
+                </span>
+                <span className="m3-contact-info__item">
+                  <MapPin size={16} /> Bogotá D.C., Colombia
+                </span>
+                <span className="m3-contact-info__item">
+                  <Clock size={16} /> Lunes a Sábado · 8:00 a.m. – 6:00 p.m.
+                </span>
+              </div>
+            </div>
+
+            <form className="m3-form" onSubmit={handleContactSubmit}>
+              {contactSent && (
+                <div className="m3-chip m3-chip--success" role="status">
+                  Solicitud recibida. Te responderemos al correo registrado.
+                </div>
+              )}
+              <div className="m3-form__row">
+                <div className="m3-field">
+                  <label className="m3-field__label" htmlFor="contact-name">
+                    Nombre o empresa
+                  </label>
+                  <input
+                    id="contact-name"
+                    className="m3-field__control"
+                    required
+                    value={senderName}
+                    onChange={(e) => setSenderName(e.target.value)}
+                  />
+                </div>
+                <div className="m3-field">
+                  <label className="m3-field__label" htmlFor="contact-email">
+                    Correo de contacto
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    className="m3-field__control"
+                    required
+                    value={senderEmail}
+                    onChange={(e) => setSenderEmail(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="m3-field">
+                <label className="m3-field__label" htmlFor="contact-msg">
+                  ¿En qué podemos ayudarte?
+                </label>
+                <textarea
+                  id="contact-msg"
+                  className="m3-field__control m3-field__control--textarea"
+                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                />
+              </div>
+              <div>
+                <button type="submit" className="m3-btn m3-btn--filled">
+                  <Send size={15} />
+                  Enviar solicitud
+                </button>
+              </div>
+            </form>
           </div>
         </section>
       </main>
 
       <footer className="m3-footer">
         <div className="m3-footer__inner">
-          <strong>ESM Soluciones · Tecnología y Mantenimiento</strong>
-          <span>esmsoluciones@gmail.com · +57 301 576 5867</span>
+          <strong>ESM Soluciones · Bogotá D.C.</strong>
+          <span>contacto@esmsoluciones.lat</span>
         </div>
       </footer>
     </div>
