@@ -1,21 +1,53 @@
-# Documentación de Aseguramiento de Calidad (QA) y Arquitectura — ESM Soluciones
+# Matriz de Pruebas QA y Arquitectura Frontend — ESM Soluciones
 
-## Alcance Funcional Validado
-- **Portal Público (`/`):** Captación comercial y presentación de servicios TI.
-- **Autenticación (`/portal`):** Control de acceso mediante JWT Bearer y roles (`ADMIN` / `TECNICO`).
-- **Gestión Operativa:** Ciclo de vida CRUD sobre clientes, inventario de equipos y órdenes de mantenimiento.
+Registro de aseguramiento de calidad (QA), reglas de negocio validadas y trazabilidad arquitectónica del portal web de **ESM Soluciones**.
 
-## Matriz de Validación de Endpoints (`/api/v1`)
+- **Frontend en producción:** https://esmsoluciones.lat
+- **Backend / Swagger:** https://api.esmsoluciones.lat/docs
+- **Repositorio Frontend:** https://github.com/ejsalasdev/cun-web-helpdesk-front
+- **Repositorio Backend:** https://github.com/ejsalasdev/cun-web-helpdesk-back
 
-| ID | Método y Endpoint | Rol / Auth | Escenario Validado | HTTP | Estado |
-| :--- | :--- | :--- | :--- | :---: | :---: |
-| QA-01 | `GET /api/v1/health` | Público | Disponibilidad de API y conexión SQL a Neon | 200 | PASS |
-| QA-02 | `GET /api/v1/clients` | Sin token | Rechazo de acceso sin cabecera Bearer JWT | 401 | PASS |
-| QA-03 | `POST /api/v1/auth/login` | Público | Rechazo de credenciales inválidas | 401 | PASS |
-| QA-04 | `POST /api/v1/auth/login` | TECNICO | Autenticación exitosa y emisión de JWT | 200 | PASS |
-| QA-05 | `DELETE /api/v1/clients/1` | TECNICO | Restricción RBAC para eliminación | 403 | PASS |
-| QA-06 | `POST /api/v1/clients` | ADMIN | Creación de cliente con correo único | 201 | PASS |
-| QA-07 | `POST /api/v1/clients` | ADMIN | Prevención de duplicidad de correo | 409 | PASS |
-| QA-08 | `GET /api/v1/clients/9999` | ADMIN | Manejo de recurso inexistente | 404 | PASS |
-| QA-09 | `PATCH /api/v1/tickets/{id}` | ADMIN | Bloqueo de transición inválida (`CERRADO` -> `ABIERTO`) | 422 | PASS |
-| QA-10 | `DELETE /api/v1/clients/{id}` | ADMIN | Eliminación autorizada por administrador | 204 | PASS |
+---
+
+## 1. Arquitectura de Módulos y Flujo de Datos
+
+```mermaid
+flowchart LR
+  UI["React 19 + TypeScript\n(Landing + Consola M3)"] -->|"fetch + Bearer JWT"| API["FastAPI REST API\n(api.esmsoluciones.lat)"]
+  UI -->|"BEM + CSS Tokens"| Design["Material Design 3\ntokens.css / components.css"]
+  API --> DB[("PostgreSQL\nNeon Serverless")]
+```
+
+| Módulo | Ruta | Responsabilidad principal |
+| :--- | :--- | :--- |
+| **Landing Corporativa** | `/` | Presentación pública de servicios TI sin exponer datos internos ni credenciales |
+| **Autenticación** | `/login` | Inicio de sesión JWT y flujo de cambio obligatorio de contraseña temporal |
+| **Dashboard Operativo** | `/app` | Indicadores de tickets activos, estado del backend y accesos rápidos |
+| **Gestión de Tickets** | `/app/tickets` | Creación, edición, filtrado por estado/prioridad y cierre de órdenes |
+| **Inventario de Equipos** | `/app/equipments` | Registro de activos por cliente, tipo de hardware y número de serie |
+| **Directorio de Clientes** | `/app/clients` | Administración de clientes corporativos y datos de contacto |
+
+---
+
+## 2. Matriz de Casos de Prueba (QA)
+
+| ID | Módulo / Flujo | Escenario Validado | Resultado Esperado | Estado |
+| :--- | :--- | :--- | :--- | :--- |
+| **QA-01** | Autenticación | Login con credenciales válidas (`admin` / `technician`) | Emisión de JWT, carga de perfil y acceso a `/app` | Aprobado |
+| **QA-02** | Autenticación | Login con contraseña incorrecta | HTTP `401 Unauthorized` y mensaje claro en UI sin filtrar detalles internos | Aprobado |
+| **QA-03** | Seguridad | Primer acceso con contraseña temporal (`must_change_password`) | Redirección/bloqueo hasta definir nueva contraseña segura | Aprobado |
+| **QA-04** | Tickets | Creación de ticket asociado a un equipo y técnico | Registro persistido en PostgreSQL y visible en tabla/cards | Aprobado |
+| **QA-05** | Tickets | Filtrado por estado, prioridad y búsqueda por texto | Actualización inmediata del listado según criterios combinados | Aprobado |
+| **QA-06** | Tickets | Transición de estado (`open` → `in_progress` → `resolved`) | Actualización optimista/refrescada y persistencia tras recarga | Aprobado |
+| **QA-07** | Equipos | Registro de equipo con número de serie duplicado | Rechazo controlado por el backend (`409 Conflict`) mostrado en formulario | Aprobado |
+| **QA-08** | Clientes | Edición y eliminación de cliente sin dependencias activas | Persistencia correcta en base de datos y actualización de la vista | Aprobado |
+| **QA-09** | Integración | Verificación de salud API + BD desde el dashboard | Indicador visual `API OK · BD connected` activo en consola | Aprobado |
+| **QA-10** | Seguridad / Swagger | Revisión de superficie pública y documentación OpenAPI | Sin credenciales quemadas en UI ni en ejemplos públicos de Swagger | Aprobado |
+
+---
+
+## 3. Verificación Técnica de Build y Calidad
+
+- **Linter:** `npm run lint` (`oxlint`) sin errores ni advertencias bloqueantes.
+- **Tipado y empaquetado:** `npm run build` (`tsc -b && vite build`) exitoso.
+- **Despliegue continuo:** Pipeline en GitHub Actions desplegando en Firebase Hosting con certificado SSL administrado para `esmsoluciones.lat`.
