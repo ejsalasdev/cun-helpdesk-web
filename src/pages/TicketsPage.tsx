@@ -173,7 +173,7 @@ export function TicketsPage({
             type="search"
             aria-label="Buscar tickets"
             className="m3-field__control m3-field__control--inline"
-            placeholder="Buscar asunto, equipo o técnico..."
+            placeholder="Buscar ticket..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

@@ -140,7 +140,7 @@ export function EquipmentsPage({
             type="search"
             aria-label="Buscar equipos"
             className="m3-field__control m3-field__control--inline"
-            placeholder="Buscar marca, serial o cliente..."
+            placeholder="Buscar equipo..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -247,7 +247,7 @@ export function EquipmentsPage({
                 <div className="m3-mobile-card__meta">
                   <span className="m3-table__mono">{eq.serial_number}</span>
                   <span>
-                    · {clientMap.get(eq.client_id) ?? `Cliente #${eq.client_id}`}
+                    {clientMap.get(eq.client_id) ?? `Cliente #${eq.client_id}`}
                   </span>
                 </div>
                 <div className="m3-mobile-card__footer">

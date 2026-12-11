@@ -120,7 +120,7 @@ export function ClientsPage({
             type="search"
             aria-label="Buscar clientes"
             className="m3-field__control m3-field__control--inline"
-            placeholder="Buscar nombre, correo o teléfono..."
+            placeholder="Buscar cliente..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
